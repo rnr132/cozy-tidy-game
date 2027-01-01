@@ -70,7 +70,7 @@ class ExportItem(unittest.TestCase):
             info = process.export_item(img, 240, out)
             self.assertEqual((info["w"], info["h"]), (240, 160))
             with Image.open(out) as saved:
-                self.assertEqual(saved.size, (300, 200))
+                self.assertEqual(saved.size, (600, 400))
         m = info["mask"]
         self.assertEqual((m["w"], m["h"]), (40, 27))
         bits = np.unpackbits(np.frombuffer(base64.b64decode(m["bits"]), np.uint8))[: 40 * 27].reshape(27, 40)

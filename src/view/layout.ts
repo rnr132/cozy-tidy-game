@@ -16,6 +16,8 @@ export interface Layout {
   scale: number;
   roomX: number;
   roomY: number;
+  /** The room's picture is widened by this much, so that short screens need less filling at the sides. */
+  widen: number;
   /** Title row, bins and tray. */
   hud: Rect;
   buttons: Rect;
@@ -43,6 +45,7 @@ export function computeLayout(w: number, h: number, inset: { top: number; bottom
     width: w,
     height: h,
     scale,
+    widen: Math.min(1.2, w / (ROOM_W * scale)),
     roomX: (w - ROOM_W * scale) / 2,
     roomY: playTop - PLAY_AREA.y * scale,
     hud,

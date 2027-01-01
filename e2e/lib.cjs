@@ -17,13 +17,17 @@ async function open({ width = 390, height = 844, before, query = '?debug', reduc
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   if (before) await before(page, context);
-  await page.goto(url + query);
+  await page.goto(url + query, { waitUntil: 'commit' });
   const close = () => context.close();
   const ready = () => page.waitForFunction(() => window.__tidy?.ready, null, { timeout: 12_000 });
   const game = (fn, ...args) => page.evaluate(([f, a]) => window.__tidy[f](...a), [fn, args]);
+  let last = null;
   const tap = async (id) => {
     const p = await game('pointOf', id);
+    // A second tap on one spot only counts after a moment, as for a person.
+    if (last && Math.hypot(p.x - last.x, p.y - last.y) <= 12) await page.waitForTimeout(Math.max(0, last.t + 320 - Date.now()));
     await page.touchscreen.tap(p.x, p.y);
+    last = { ...p, t: Date.now() };
   };
   return { page, errors, close, ready, game, tap };
 }

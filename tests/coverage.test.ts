@@ -67,18 +67,28 @@ test('visibleFraction of a half covered item is a half', () => {
 });
 
 describe('reachable', () => {
-  test('leaves out an item that is mostly covered', () => {
-    const items = [at(0, 'box', 300, 600), at(1, 'box', 324, 600)]; // 80% covered
-    expect(new Coverage(items, masks).reachable(all(items))).toEqual([1]);
+  const pair = (dx: number) => [at(0, 'box', 300, 600), at(1, 'box', 300 + dx, 600)];
+  const reach = (items: PlacedItem[]) => new Coverage(items, masks).reachable(all(items));
+
+  test('leaves out an item with something on top of it', () => {
+    expect(reach(pair(24))).toEqual([1]); // 80% covered
+    expect(reach(pair(96))).toEqual([1]); // 20% covered
   });
-  test('always includes an item with nothing over it, however thin', () => {
-    const items = [at(0, 'thin', 300, 600)];
-    expect(new Coverage(items, masks).reachable(all(items))).toEqual([0]);
+  test('frees an item once what lies on top is gone', () => {
+    const items = pair(60);
+    expect(new Coverage(items, masks).reachable(new Set([0]))).toEqual([0]);
   });
-  test('leaves out a covered item whose visible part is only a sliver', () => {
-    // 30% visible, but as a 6-cell strip: too narrow to half fill a 16-cell square
-    const items = [at(0, 'box', 300, 600), at(1, 'box', 336, 600)];
-    expect(new Coverage(items, masks).reachable(all(items))).toEqual([1]);
+  test('lets a bare touch at the edge pass', () => {
+    expect(reach(pair(114))).toEqual([0, 1]); // 5% covered
+  });
+  test('is not blocked by the hole of a ring lying around it', () => {
+    const small: MaskSet = new Map([...masks, ['dot-0', solid(8, 8)]]);
+    const items = [at(0, 'dot', 300, 600), at(1, 'ring', 300, 600)];
+    expect(new Coverage(items, small).reachable(all(items))).toEqual([0, 1]);
+  });
+  test('treats thin items like any other', () => {
+    expect(reach([at(0, 'thin', 300, 600), at(1, 'box', 300, 735)])).toEqual([1]); // 20% covered
+    expect(reach([at(0, 'thin', 300, 600)])).toEqual([0]);
   });
 });
 
@@ -113,6 +123,13 @@ describe('chooseHint', () => {
     // Everything is stacked in one place: 0 at the bottom, 19 on top.
     level.items.forEach((i) => Object.assign(i, { x: 500, y: 800 }));
     expect(chooseHint(newGame(level), new Coverage(level.items, boxMasks))).toEqual({ kind: 'uncover', item: 19 });
+  });
+  test('never points to an item that cannot be picked up', () => {
+    // Matches lie under a stack; whatever is hinted must be on top of it.
+    level.items.forEach((i) => Object.assign(i, { x: 500 + (i.id % 3) * 40, y: 800 }));
+    const cov = new Coverage(level.items, boxMasks);
+    const state = newGame(level);
+    expect(cov.isReachable(chooseHint(state, cov)!.item, state.remaining)).toBe(true);
   });
   test('gives nothing once the game is over', () => {
     const l = lv('A5 B5 C5');

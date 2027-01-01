@@ -13,6 +13,10 @@ interface Note {
 
 const SCORES: Record<Cue, Note[]> = {
   tap: [{ at: 0, from: 520, to: 760, length: 0.07, gain: 0.12 }],
+  blocked: [
+    { at: 0, from: 190, to: 160, length: 0.06, gain: 0.2 },
+    { at: 0.08, from: 170, to: 140, length: 0.07, gain: 0.18 },
+  ],
   // A wooden knock: a short low thud with a brighter click on top.
   binLand: [
     { at: 0, from: 240, to: 150, length: 0.1, gain: 0.3 },

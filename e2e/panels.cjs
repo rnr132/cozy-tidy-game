@@ -59,8 +59,14 @@ run('panels', {
     assert.equal(await button('Undo, 0 left').isDisabled(), true);
     for (const left of [2, 1, 0]) {
       await button(/^Hint/).click();
-      assert.ok((await g.game('view')).glowing !== null);
+      const { glowing } = await g.game('view');
+      assert.ok(glowing !== null);
       await button(`Hint, ${left} left`).waitFor();
+      // Asking again while it still glows is free.
+      if (left) await button(/^Hint/).click();
+      await button(`Hint, ${left} left`).waitFor();
+      assert.equal((await g.game('view')).glowing, glowing);
+      await g.tap(glowing);
     }
     assert.equal(await button('Hint, 0 left').isDisabled(), true);
   }),
@@ -71,6 +77,13 @@ run('panels', {
     assert.deepEqual((await g.game('view')).tray, []);
     assert.equal((await g.game('view')).roomItems, 75);
   }),
+  'a tap on any button unlocks sound': withGame(
+    { before: (page) => page.addInitScript(() => { window.resumed = 0; AudioContext.prototype.resume = async () => void window.resumed++; Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' }); }) },
+    async (g, button) => {
+      await button(/^Hint/).click();
+      assert.ok((await g.page.evaluate(() => window.resumed)) > 0);
+    },
+  ),
   'settings change sound and motion, and can restart': withGame({ reducedMotion: 'reduce' }, async (g, button) => {
     await g.tap((await g.game('solution'))[0]);
     await button('Settings').click();

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 CELL = 6  # room units per shape cell; the same as in src/level/coverage.ts
-PIXELS_PER_UNIT = 1.25
+PIXELS_PER_UNIT = 2.5  # enough to stay sharp when zoomed in
 
 
 def _inner_edge(solid: np.ndarray, depth: int) -> np.ndarray:

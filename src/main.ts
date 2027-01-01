@@ -12,13 +12,18 @@ import { theme } from './theme';
 import { Panels } from './ui/panels';
 import { loadLevel, type LoadedLevel } from './view/assets';
 import { Board } from './view/board';
+import { applyView, centreOn, clampView, START, viewArea, zoomAt, type View } from './view/camera';
 import { Director } from './view/director';
+import { Gestures } from './view/gestures';
 import { Hud } from './view/hud';
 import { binRect, computeLayout, toRoom, type Layout } from './view/layout';
 import { Motion } from './view/motion';
 
 const LEVEL = 'salon-3';
 const NEAR_MISS = 12; // points
+/** A second tap this soon (ms) and this close (points) is part of a double tap, not a new choice. */
+const DOUBLE_TAP = { ms: 280, points: 12 };
+const BUTTON_ZOOM = 2;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage');
@@ -26,6 +31,8 @@ const titleRow = $('title-row');
 const help = $('help');
 const undoButton = $<HTMLButtonElement>('undo');
 const hintButton = $<HTMLButtonElement>('hint');
+const zoomButton = $<HTMLButtonElement>('zoom');
+const query = new URLSearchParams(location.search);
 
 const app = new Application();
 const sounds = new Sounds();
@@ -43,7 +50,11 @@ interface Attempt {
 }
 let data: LoadedLevel;
 let coverage: Coverage;
+/** Where everything is when zoomed out, and the same with the room as the player sees it now. */
 let layout: Layout;
+let seen: Layout;
+let view: View = START;
+let lastPick = { x: 0, y: 0, time: -Infinity };
 let attempt: Attempt | null = null;
 
 function arrange(): void {
@@ -57,10 +68,38 @@ function arrange(): void {
   put(titleRow, layout.hud);
   document.body.style.setProperty('--bins-top', `${binRect(layout, 0).y}px`);
   put(help, { ...layout.buttons, y: layout.buttons.y + 2 });
+  view = clampView(layout, view);
+  seen = applyView(layout, view);
   if (!attempt) return;
-  attempt.board.resize(layout);
+  attempt.board.resize(seen);
   attempt.hud.resize(layout);
-  attempt.director.resize(layout);
+  attempt.director.resize(seen);
+}
+
+function look(to: View): void {
+  view = clampView(layout, to);
+  seen = applyView(layout, view);
+  zoomButton.classList.toggle('in', view.zoom > 1);
+  zoomButton.setAttribute('aria-label', view.zoom > 1 ? 'Zoom out' : 'Zoom in');
+  attempt?.board.resize(seen);
+  attempt?.director.look(seen);
+}
+
+const glide = { t: 0 };
+/** Moves to another view smoothly. Fingers on the room take over at once. */
+function glideTo(to: View): void {
+  if (!attempt) return;
+  const from = view;
+  attempt.motion.stopFor(glide);
+  if (attempt.motion.reduced) return look(to);
+  glide.t = 0;
+  const mix = (a: number, b: number) => a + (b - a) * glide.t;
+  attempt.motion.to(glide, {
+    t: 1,
+    duration: 0.28,
+    ease: 'power2.out',
+    onUpdate: () => look({ zoom: mix(from.zoom, to.zoom), x: mix(from.x, to.x), y: mix(from.y, to.y) }),
+  });
 }
 
 function refreshHelp(): void {
@@ -81,6 +120,8 @@ function begin(): void {
     attempt.motion.stopAll();
     attempt.scene.destroy({ children: true });
   }
+  document.body.classList.remove('loading');
+  view = START;
   const state = newGame(data.level);
   const motion = new Motion();
   motion.reduced = settings.still;
@@ -92,6 +133,7 @@ function begin(): void {
   app.stage.addChild(scene);
   attempt = { state, scene, motion, board, hud, director };
   arrange();
+  look(START);
   refreshHelp();
 }
 
@@ -103,6 +145,7 @@ function advance(step: Step): void {
   a.director.play(step.events);
   refreshHelp();
   if (a.state.status === 'playing') return;
+  glideTo(START);
   void a.director.idle().then(async () => {
     // A beat to take in the full tray, or the tidy room.
     await new Promise((r) => setTimeout(r, a.state.status === 'lost' ? 650 : 350));
@@ -113,30 +156,57 @@ function advance(step: Step): void {
   });
 }
 
-function press(x: number, y: number): void {
+function press(x: number, y: number, time = Infinity): void {
   if (!attempt || panels.isOpen) return;
-  const p = toRoom(layout, x, y);
-  const id = coverage.pick(p.x, p.y, NEAR_MISS / layout.scale, attempt.state.remaining);
-  if (id !== null) advance(tapItem(attempt.state, id));
+  if (time - lastPick.time < DOUBLE_TAP.ms && Math.hypot(x - lastPick.x, y - lastPick.y) <= DOUBLE_TAP.points) return;
+  const { remaining, status } = attempt.state;
+  if (status !== 'playing') return;
+  const p = toRoom(seen, x, y);
+  const id = coverage.pick(p.x, p.y, NEAR_MISS / seen.scale, remaining);
+  if (id === null) return;
+  if (!coverage.isReachable(id, remaining)) {
+    attempt.board.refuse(id, coverage.coversOf(id, remaining));
+    return sounds.play('blocked');
+  }
+  lastPick = { x, y, time };
+  advance(tapItem(attempt.state, id));
 }
 
-stage.addEventListener('pointerdown', (e) => {
-  sounds.unlock();
-  // Taps on the bins, tray and bar are not taps on the room behind them.
-  if (e.clientY > layout.hud.y + layout.hud.h && e.clientY < layout.buttons.y - 7) press(e.clientX, e.clientY);
+// Phones differ in which of these they accept as permission to play sound.
+for (const kind of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(kind, () => sounds.unlock(), true);
+
+new Gestures(stage, {
+  // Touches on the bins, tray and bar are not touches on the room behind them.
+  accepts: (_, y) => {
+    const a = viewArea(layout);
+    return Boolean(attempt) && !panels.isOpen && y > a.y && y < a.y + a.h;
+  },
+  tap: press,
+  move: (fromX, fromY, toX, toY, factor) => {
+    attempt?.motion.stopFor(glide);
+    const moved = { ...view, x: view.x + toX - fromX, y: view.y + toY - fromY };
+    look(zoomAt(layout, moved, toX, toY, view.zoom * factor));
+  },
 });
 undoButton.addEventListener('click', () => {
-  sounds.unlock();
   if (attempt) advance(undo(attempt.state));
 });
 hintButton.addEventListener('click', () => {
   if (!attempt) return;
   const hint = chooseHint(attempt.state, coverage);
   if (!hint) return;
-  attempt.state = spendHint(attempt.state);
+  // Asking again while it still glows is free.
+  if (attempt.board.glowing !== hint.item) attempt.state = spendHint(attempt.state);
   attempt.board.glow(hint.item);
   refreshHelp();
+  const item = data.level.items[hint.item];
+  const at = { x: seen.roomX + item.x * seen.scale, y: seen.roomY + item.y * seen.scale };
+  const a = viewArea(layout);
+  const margin = 30;
+  if (at.x < a.x + margin || at.x > a.x + a.w - margin || at.y < a.y + margin || at.y > a.y + a.h - margin)
+    glideTo(centreOn(layout, view.zoom, item.x, item.y));
 });
+zoomButton.addEventListener('click', () => glideTo(view.zoom > 1 ? START : centreOn(layout, BUTTON_ZOOM, 540, 1300)));
 $('settings').addEventListener('click', () =>
   panels.settings(settings, {
     sound: (on) => sounds.setOn((settings.sound = on)),
@@ -150,17 +220,24 @@ $('settings').addEventListener('click', () =>
 );
 window.addEventListener('resize', () => layout && arrange());
 
+// Without the font the game still works, so a slow one does not hold it up for long.
+const font = Promise.race([
+  document.fonts.load(`700 16px ${theme.font}`).catch(() => {}),
+  new Promise((done) => setTimeout(done, 2500)),
+]);
+
 async function start(): Promise<void> {
   try {
-    data = await loadLevel(LEVEL);
+    data = await loadLevel(LEVEL, Number(query.get('patience')) || undefined);
   } catch {
     panels.failed(start);
     return;
   }
+  await font;
   coverage = new Coverage(data.level.items, data.masks);
   $('level-name').textContent = 'Salon 3';
   begin();
-  if (new URLSearchParams(location.search).has('debug')) exposeForChecks();
+  if (query.has('debug')) exposeForChecks();
 }
 
 /** A handle for the browser checks, present only with ?debug in the address. */
@@ -184,12 +261,15 @@ function exposeForChecks(): void {
             for (let dx = -150; dx <= 150; dx += CELL) {
               const [x, y, m] = [item.x + dx, item.y + dy, margin * CELL];
               if (is(x, y) && is(x - m, y) && is(x + m, y) && is(x, y - m) && is(x, y + m))
-                return { x: layout.roomX + x * layout.scale, y: layout.roomY + y * layout.scale };
+                return { x: seen.roomX + x * seen.scale, y: seen.roomY + y * seen.scale };
             }
         throw new Error(`item ${id} cannot be seen`);
       },
       press,
+      zoomLevel: () => view.zoom,
+      covered: () => [...now().state.remaining].filter((id) => !coverage.isReachable(id, now().state.remaining)),
       idle: () => now().director.idle(),
+      binsMoved: () => now().hud.bins.some((b, i) => b.container.visible && Math.abs(b.container.y - binRect(layout, i).y - binRect(layout, i).h) > 0.5),
       shadowsShown: () => now().board.shadowsShown,
       layoutKey: () => now().state.level.items.map((i) => `${i.type}${i.x},${i.y}`).join(' '),
       scaleOf: (id: number) => Math.abs(now().board.sprite(id).getGlobalTransform().d),
@@ -214,6 +294,5 @@ await app.init({
   preference: 'webgl',
 });
 stage.append(app.canvas);
-await document.fonts.load(`700 16px ${theme.font}`).catch(() => {});
 arrange();
 await start();

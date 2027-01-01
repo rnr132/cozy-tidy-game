@@ -6,11 +6,8 @@ export const CELL = 6;
 const GRID_W = ROOM_W / CELL;
 const GRID_H = ROOM_H / CELL;
 
-/** An item counts as reachable when this much of it shows... */
-const MIN_FRACTION = 0.25;
-/** ...and some square this many cells wide (32 points on a small phone) is at least half filled by it. */
-const WINDOW = 16;
-const MIN_IN_WINDOW = (WINDOW * WINDOW) / 2;
+/** An item can be picked up once this much of it is clear; the rest allows for a bare touch at the edge. */
+const CLEAR = 0.9;
 
 /** Unrotated shape, one entry per cell; 1 = solid. */
 export interface AlphaMask {
@@ -28,7 +25,6 @@ interface Shape {
   w: number;
   h: number;
   solid: Uint8Array;
-  count: number;
 }
 
 interface Covered {
@@ -39,8 +35,8 @@ interface Covered {
   hiddenBy: Uint32Array;
   /** Box-local position of each solid cell. */
   cells: Uint32Array;
-  /** Answers already worked out, by which covers remain. */
-  seen: Map<string, { fraction: number; reachable: boolean }>;
+  /** Visible shares already worked out, by which covers remain. */
+  seen: Map<string, number>;
 }
 
 function rasterise(item: PlacedItem, mask: AlphaMask): Shape {
@@ -54,7 +50,6 @@ function rasterise(item: PlacedItem, mask: AlphaMask): Shape {
   const w = Math.max(0, Math.min(GRID_W, Math.ceil((item.x + halfW) / CELL)) - x0);
   const h = Math.max(0, Math.min(GRID_H, Math.ceil((item.y + halfH) / CELL)) - y0);
   const solid = new Uint8Array(w * h);
-  let count = 0;
   for (let cy = 0; cy < h; cy++) {
     for (let cx = 0; cx < w; cx++) {
       const dx = (x0 + cx + 0.5) * CELL - item.x;
@@ -66,11 +61,10 @@ function rasterise(item: PlacedItem, mask: AlphaMask): Shape {
       const my = Math.floor(v + mask.h / 2);
       if (mx >= 0 && my >= 0 && mx < mask.w && my < mask.h && mask.bits[my * mask.w + mx]) {
         solid[cy * w + cx] = 1;
-        count++;
       }
     }
   }
-  return { x0, y0, w, h, solid, count };
+  return { x0, y0, w, h, solid };
 }
 
 const solidAt = (s: Shape, gx: number, gy: number): boolean => {
@@ -114,7 +108,8 @@ export class Coverage {
     return { covers, words, hiddenBy, cells: Uint32Array.from(cells), seen: new Map() };
   }
 
-  private look(id: number, remaining: ReadonlySet<number>): { fraction: number; reachable: boolean } {
+  /** How much of an item shows, from 0 to 1. */
+  visibleFraction(id: number, remaining: ReadonlySet<number>): number {
     const c = this.covered[id];
     const present = new Uint32Array(c.words);
     let any = false;
@@ -124,39 +119,21 @@ export class Coverage {
         any = true;
       }
     });
-    if (!any) return { fraction: 1, reachable: true };
+    if (!any) return 1;
     const key = present.join();
     let answer = c.seen.get(key);
-    if (!answer) c.seen.set(key, (answer = this.measure(id, present)));
+    if (answer === undefined) c.seen.set(key, (answer = this.measure(id, present)));
     return answer;
   }
 
-  private measure(id: number, present: Uint32Array): { fraction: number; reachable: boolean } {
-    const s = this.shapes[id];
-    const c = this.covered[id];
-    // Running totals of visible cells, so any square can be counted in one step.
-    const stride = s.w + 1;
-    const sums = new Uint32Array(stride * (s.h + 1));
+  private measure(id: number, present: Uint32Array): number {
+    const { cells, hiddenBy, words } = this.covered[id];
     let visible = 0;
-    c.cells.forEach((cell, i) => {
-      for (let w = 0; w < c.words; w++) if (c.hiddenBy[i * c.words + w] & present[w]) return;
+    cells.forEach((_, i) => {
+      for (let w = 0; w < words; w++) if (hiddenBy[i * words + w] & present[w]) return;
       visible++;
-      sums[(Math.floor(cell / s.w) + 1) * stride + (cell % s.w) + 1] = 1;
     });
-    const fraction = s.count ? visible / s.count : 0;
-    if (fraction < MIN_FRACTION) return { fraction, reachable: false };
-    for (let y = 1; y <= s.h; y++)
-      for (let x = 1; x <= s.w; x++)
-        sums[y * stride + x] += sums[(y - 1) * stride + x] + sums[y * stride + x - 1] - sums[(y - 1) * stride + x - 1];
-    for (let y = 0; y <= Math.max(0, s.h - WINDOW); y++) {
-      const y2 = Math.min(s.h, y + WINDOW);
-      for (let x = 0; x <= Math.max(0, s.w - WINDOW); x++) {
-        const x2 = Math.min(s.w, x + WINDOW);
-        const n = sums[y2 * stride + x2] - sums[y * stride + x2] - sums[y2 * stride + x] + sums[y * stride + x];
-        if (n >= MIN_IN_WINDOW) return { fraction, reachable: true };
-      }
-    }
-    return { fraction, reachable: false };
+    return cells.length ? visible / cells.length : 0;
   }
 
   private topAt(gx: number, gy: number, remaining: ReadonlySet<number>): number | null {
@@ -188,12 +165,9 @@ export class Coverage {
     return best;
   }
 
-  visibleFraction(id: number, remaining: ReadonlySet<number>): number {
-    return this.look(id, remaining).fraction;
-  }
-
+  /** True when nothing lies on top of the item, so it can be picked up. */
   isReachable(id: number, remaining: ReadonlySet<number>): boolean {
-    return this.look(id, remaining).reachable;
+    return this.visibleFraction(id, remaining) >= CLEAR;
   }
 
   reachable(remaining: ReadonlySet<number>): number[] {

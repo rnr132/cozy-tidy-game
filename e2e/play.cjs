@@ -38,19 +38,70 @@ run('play', {
     assert.equal((await g.game('state')).status, 'won');
     assert.deepEqual((await g.game('view')).bins, [null, null, null]);
   }),
-  'two quick taps on one spot collect an item once': withGame({}, async (g) => {
-    const id = (await g.game('solution'))[0];
-    const p = await g.game('pointOf', id);
-    const type = (await g.game('state')).types[id];
-    await g.page.evaluate(({ x, y }) => window.__tidy.press(x, y), p);
-    const once = await g.game('state');
-    assert.equal(once.open.find((b) => b.type === type).got, 1);
-    // The second tap may take whatever was underneath, but never the same item again.
-    await g.page.evaluate(({ x, y }) => window.__tidy.press(x, y), p);
-    const twice = await g.game('state');
-    assert.equal(twice.remaining.includes(id), false);
-    assert.ok(75 - twice.remaining.length <= 2);
-    assert.equal(new Set([...twice.tray]).size, twice.tray.length);
+  'a double tap takes one item, and a quick tap elsewhere still counts': withGame({}, async (g) => {
+    const press = (id, time) => g.page.evaluate(([item, ms]) => {
+      const { x, y } = (window.spot ??= {})[item] ??= window.__tidy.pointOf(item);
+      window.__tidy.press(x, y, ms);
+    }, [id, time]);
+    const left = async () => (await g.game('state')).remaining.length;
+    const [a, ...rest] = (await g.game('reachable')).reverse();
+    await g.page.evaluate((id) => void ((window.spot ??= {})[id] = window.__tidy.pointOf(id)), a);
+    await press(a, 1000);
+    await press(a, 1120);
+    await press(a, 1240);
+    assert.equal(await left(), 74);
+    await press(rest.at(-1), 1260);
+    assert.equal(await left(), 73);
+  }),
+  'an item with something on top of it stays put, whichever part is tapped': withGame({}, async (g) => {
+    let tried = 0;
+    for (const id of await g.game('covered')) {
+      const p = await g.page.evaluate((item) => { try { return window.__tidy.pointOf(item); } catch { return null; } }, id);
+      if (!p) continue; // nothing of it shows
+      await g.page.touchscreen.tap(p.x, p.y);
+      if (++tried === 12) break;
+    }
+    assert.ok(tried >= 8, `only ${tried} covered items to try`);
+    const s = await g.game('state');
+    assert.equal(s.remaining.length, 75);
+    assert.deepEqual(s.tray, []);
+    await g.page.waitForTimeout(500);
+    assert.equal((await g.game('view')).roomItems, 75);
+  }),
+  'pinching zooms, dragging moves, and taps still hit their item': withGame({}, async (g) => {
+    const touch = await g.page.context().newCDPSession(g.page);
+    const send = (type, points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    await send('touchStart', [[180, 500], [210, 500]]);
+    for (const d of [20, 30, 40, 50]) await send('touchMove', [[195 - d, 500], [195 + d, 500]]);
+    await send('touchEnd', []);
+    const zoom = await g.game('zoomLevel');
+    assert.ok(zoom > 1.8 && zoom <= 3, `zoom ${zoom}`);
+    assert.equal((await g.game('state')).remaining.length, 75, 'a pinch is not a tap');
+    const some = (await g.game('reachable'))[0];
+    const was = await g.game('pointOf', some);
+    await send('touchStart', [[200, 500]]);
+    for (const d of [10, 20, 30, 40]) await send('touchMove', [[200 + d, 500 + d]]);
+    await send('touchEnd', []);
+    const now = await g.game('pointOf', some);
+    assert.ok(now.x > was.x + 10 && now.y > was.y + 10, JSON.stringify({ was, now }));
+    assert.equal((await g.game('state')).remaining.length, 75, 'a drag is not a tap');
+    const inView = [];
+    for (const id of await g.game('reachable')) {
+      const p = await g.game('pointOf', id);
+      if (p.x > 5 && p.x < 385 && p.y > 200 && p.y < 765) inView.push(id);
+    }
+    assert.ok(inView.length);
+    await g.tap(inView[0]);
+    assert.equal((await g.game('state')).remaining.includes(inView[0]), false);
+  }),
+  'the zoom button goes in and out again': withGame({}, async (g) => {
+    const before = await g.game('pointOf', (await g.game('reachable'))[0]);
+    await g.page.getByRole('button', { name: 'Zoom in' }).click();
+    await g.page.waitForTimeout(450);
+    assert.equal(await g.game('zoomLevel'), 2);
+    await g.page.getByRole('button', { name: 'Zoom out' }).click();
+    await g.page.waitForTimeout(450);
+    assert.deepEqual(await g.game('pointOf', (await g.game('reachable'))[0]), before);
   }),
   'turning or resizing mid-flight still lands everything in its slot': withGame({}, async (g) => {
     await trayOnly(g, 3);

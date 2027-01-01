@@ -8,7 +8,7 @@ import { binRect, centre, slotRect, type Layout } from './layout';
 import type { Motion } from './motion';
 
 /** Moments worth hearing now, and feeling once vibration is added. */
-export type Cue = 'tap' | 'binLand' | 'trayLand' | 'binComplete' | 'undo' | 'won' | 'lost';
+export type Cue = 'tap' | 'blocked' | 'binLand' | 'trayLand' | 'binComplete' | 'undo' | 'won' | 'lost';
 
 interface Spot {
   x: number;
@@ -104,6 +104,11 @@ export class Director {
   resize(l: Layout): void {
     this.layout = l;
     this.landed.forEach((id) => this.settle(id));
+  }
+
+  /** The room was moved or zoomed; bins and tray are where they were. */
+  look(l: Layout): void {
+    this.layout = l;
   }
 
   /** Resolves when nothing is moving between places. */

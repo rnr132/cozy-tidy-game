@@ -54,15 +54,17 @@ Help must be used before the tray fills; it cannot reverse a loss. Limits are pe
 
 | Help | Uses | What it does |
 |---|---|---|
-| Hint | 3 | Glows around one reachable item that fits an open bin. If there is none, it points to an item covering one. |
+| Hint | 3 | Glows around one free item that fits an open bin. If there is none, it points to a free item lying on top of one. Asking again while it still glows costs nothing. |
 | Undo | 3 | Returns the last tray item to where it was. |
 
 The tray turns amber with two slots left and red with one left, so a loss never comes as a surprise. Restart is always available in settings.
 
 ### Tapping
 
-- The topmost visible item under the finger is chosen, ignoring transparent pixels.
-- A near miss of up to 12 points selects the closest item.
+- An item can only be picked up when nothing lies on top of it. A bare touch at the edge, up to a tenth of the item, does not count. Tapping a covered item costs nothing: it shakes, and the items on it stir.
+- The topmost item under the finger is chosen, ignoring transparent pixels. A near miss of up to 12 points selects the closest item.
+- A second tap on the same spot within 280 ms is ignored, so a double tap never takes two items.
+- Items are drawn to the scale of the room. Pinch, or use the zoom button, to look closer (up to 3 times); drag to move around. A hint outside the view brings it into view.
 - Taps are never blocked by an animation. Several items can be in flight at once.
 
 ## Content
@@ -160,7 +162,7 @@ Tools: TypeScript, PixiJS for drawing, Vite for building. The same game can be w
 - **Rules:** bins, tray, help limits, winning and losing. No drawing code, so it can be tested alone.
 - **Level data:** one file per level listing the room, item positions, layer order and bin order.
 - **Level maker:** places items in allowed areas of a room and proposes a bin order.
-- **Solver:** plays each level and must find a win without help. It treats an item as reachable only when at least a quarter of it, and at least half of some 32 by 32 point square over it, is visible. This is stricter than the real tapping rule, so a passing level is comfortably playable. It also plays each level as a casual player, who taps matching items when they can and guesses when they cannot. That player should lose 20% to 60% of attempts at mid-room levels, so losing is a real possibility (my call, tuned in review).
+- **Solver:** plays each level and must find a win without help. It follows the same rule as the player: only items with nothing on top can be picked up. It also plays each level as a casual player, who taps matching items when they can and guesses when they cannot. That player should lose 20% to 60% of attempts at mid-room levels, so losing is a real possibility (my call, tuned in review).
 - **Display and sound:** draws the state and plays animations.
 - **Saves:** finished levels, the level in progress (including help already used) and settings, stored on the phone.
 

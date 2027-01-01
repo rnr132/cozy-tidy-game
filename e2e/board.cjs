@@ -39,6 +39,59 @@ run('board', {
       await g.close();
     }
   },
+  'a download that hangs offers a retry, with a loading note until then': async () => {
+    let blocked = true;
+    const held = [];
+    const g = await open({
+      query: '?debug&patience=1500',
+      before: (page) => page.route('**/mug-1.webp', (r) => (blocked ? void held.push(r) : r.continue())),
+    });
+    try {
+      await g.page.getByText('Opening the salon').waitFor();
+      assert.equal(await g.page.getByRole('button', { name: 'Settings' }).isVisible(), false);
+      const retry = g.page.getByRole('button', { name: 'Try again' });
+      await retry.waitFor({ timeout: 10_000 });
+      blocked = false;
+      await retry.click();
+      await g.ready();
+      assert.equal(await g.page.getByText('Opening the salon').isVisible(), false);
+      assert.deepEqual(g.errors, []);
+    } finally {
+      await g.close();
+    }
+  },
+  'a font that hangs does not hold up the game': async () => {
+    const g = await open({ before: (page) => page.route('**/*.woff2', () => {}) });
+    try {
+      await g.ready();
+    } finally {
+      await g.close();
+    }
+  },
+  'a bin that is being swapped while the screen changes ends up in place': async () => {
+    const g = await open();
+    try {
+      await g.ready();
+      const solution = await g.game('solution');
+      for (const id of solution) {
+        const before = (await g.game('state')).open.map((b) => b?.type).join();
+        await g.tap(id);
+        if ((await g.game('state')).open.map((b) => b?.type).join() !== before) break;
+      }
+      // Catch the swap under way, then move the bins down, as a changed notch area does.
+      await g.page.evaluate(async () => {
+        const t = window.__tidy;
+        while (!t.binsMoved()) await new Promise((r) => requestAnimationFrame(r));
+        document.getElementById('safe').style.paddingTop = '59px';
+        window.dispatchEvent(new Event('resize'));
+      });
+      await g.game('idle');
+      await g.page.waitForTimeout(600);
+      assert.equal(await g.game('binsMoved'), false);
+    } finally {
+      await g.close();
+    }
+  },
   'an item takes its shadow along, and undo brings both back exactly': async () => {
     const g = await open({ reducedMotion: 'reduce' });
     try {

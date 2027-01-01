@@ -24,6 +24,7 @@ export class BinView {
   });
   private w = 0;
   private h = 0;
+  private baseY = 0;
   spec: BinSpec | null = null;
   got = 0;
 
@@ -32,7 +33,8 @@ export class BinView {
   }
 
   place(x: number, y: number, w: number, h: number): void {
-    this.container.position.set(x + w / 2, y + h);
+    this.baseY = y + h;
+    this.container.position.set(x + w / 2, this.baseY);
     if (w === this.w && h === this.h) return;
     this.w = w;
     this.h = h;
@@ -88,13 +90,13 @@ export class BinView {
     const { container: c, motion } = this;
     motion.stopFor(c.scale);
     c.scale.set(1);
-    const y = c.y;
-    const leave = motion.reduced ? { alpha: 0, duration: 0.12 } : { alpha: 0, y: y - 46, duration: 0.17, delay: 0.12, ease: 'power2.in' };
+    const leave = motion.reduced ? { alpha: 0, duration: 0.12 } : { alpha: 0, y: this.baseY - 46, duration: 0.17, delay: 0.12, ease: 'power2.in' };
     motion.to(c, {
       ...leave,
       onComplete: () => {
         this.show(next);
-        c.y = y;
+        // Looked up now: the screen may have changed meanwhile.
+        c.y = this.baseY;
         if (!next) return opened();
         if (!motion.reduced) {
           c.scale.set(0.7);
