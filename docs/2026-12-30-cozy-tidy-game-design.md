@@ -111,23 +111,19 @@ The first level teaches by glowing around one matching item. There is no text tu
 
 Warm hand-drawn look, dark brown outlines of even weight, soft two-step shading, light from the top left, a shared palette and one isometric angle.
 
+The chosen sample is `art/style/b-bright.jpg`: bright turquoise, coral, yellow and cream. Rooms are paler and calmer than the items, so the items stand out.
+
 ### How it is made
 
-1. **Style sheet.** Generate three directions, each showing the same six items and a room corner. You pick one.
-2. **Items.** Generate each item with the chosen sheet attached as the style reference, on a transparent background.
-3. **Rooms.** Generate each room clean and empty, with clear floor and surfaces where clutter can sit.
-4. **Automatic checks.** Transparent edges, no halo, one object per image, colours close to the palette.
+There is no API key. The prompts are in `art/prompts/`; you run them in the Gemini app and attach the pictures.
+
+1. **Style sheet.** Three directions, each showing the same six items and a room corner. You picked the bright one.
+2. **Items.** Sheets of nine or twelve items on flat magenta, one type per row and one look per column, listed in `art/salon-sheets.json`.
+3. **Rooms.** One tall picture per room, clean and empty. `art/salon-zones.json` marks where clutter may lie.
+4. **Cutting out.** `python3 tools/art/import_sheets.py` removes the magenta, checks each item (clean edges, one object, colours close to the palette), fades the room slightly and writes the game files.
 5. **Review by eye.** All items are laid side by side and checked in a real level at phone size. Anything off-style is redone.
 
-Screenshots of Tidy House are never sent to the generator as references.
-
-### Service and cost
-
-- Google Gemini image generation, model `gemini-nano-banana-3`. Its documentation lists transparent output and up to 14 reference images.
-- Listed prices on 30 December 2026: $0.0336 per 1K image and $0.0504 per 2K image.
-- Allowing about three tries per item and eight per room, plus style tests, comes to roughly 300 images, or about $10 to $15.
-- Generation stops at an estimated $20 and asks before going further (my call).
-- The key is stored by the environment, never in the game or its code. The finished game contains only the images.
+Screenshots of Tidy House are never sent to the generator as references. The finished game contains only the images.
 
 ## Sound and motion
 

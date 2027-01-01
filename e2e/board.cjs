@@ -39,4 +39,28 @@ run('board', {
       await g.close();
     }
   },
+  'an item takes its shadow along, and undo brings both back exactly': async () => {
+    const g = await open({ reducedMotion: 'reduce' });
+    try {
+      await g.ready();
+      const room = { clip: { x: 0, y: 200, width: 390, height: 570 } };
+      const still = async () => {
+        await g.game('idle');
+        await g.page.waitForTimeout(400);
+        return (await g.page.screenshot(room)).toString('base64');
+      };
+      const full = await still();
+      const { open: bins, types } = await g.game('state');
+      const other = (await g.game('reachable')).find((id) => !bins.some((b) => b?.type === types[id]));
+      await g.tap(other);
+      assert.notEqual(await still(), full);
+      await g.page.getByRole('button', { name: /^Undo/ }).click();
+      assert.equal(await still(), full);
+      for (const id of await g.game('solution')) await g.tap(id);
+      await g.page.getByText('All tidy!').waitFor();
+      assert.equal(await g.game('shadowsShown'), 0);
+    } finally {
+      await g.close();
+    }
+  },
 });

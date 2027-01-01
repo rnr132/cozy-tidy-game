@@ -40,9 +40,17 @@ export class BinView {
     const line = { color: theme.ink, width: 2.5, alignment: 0.5 };
     this.art
       .clear()
+      // The open inside, darker towards the front.
       .poly([-w / 2 + 9, -h + 2, w / 2 - 9, -h + 2, w / 2 - 2, -h + rim, -w / 2 + 2, -h + rim]).fill(theme.inside).stroke(line)
-      .roundRect(-w / 2 + 5, -h + rim, w - 10, h - rim - 9, 7).fill(theme.cream).stroke(line)
-      .roundRect(-w / 2 + 1, -h + rim - 3, w - 2, 10, 5).fill(theme.shade).stroke(line);
+      .poly([-w / 2 + 7, -h + 11, w / 2 - 7, -h + 11, w / 2 - 4, -h + rim, -w / 2 + 4, -h + rim]).fill({ color: theme.ink, alpha: 0.3 })
+      // The front, shaded on the right and along the base.
+      .roundRect(-w / 2 + 5, -h + rim, w - 10, h - rim - 9, 7).fill(theme.cream)
+      .rect(w / 2 - 15, -h + rim, 9, h - rim - 15).fill(theme.shade)
+      .roundRect(-w / 2 + 6, -18, w - 12, 8, 6).fill(theme.shade)
+      .roundRect(-w / 2 + 5, -h + rim, w - 10, h - rim - 9, 7).stroke(line)
+      // The wooden rim, with a gleam.
+      .roundRect(-w / 2 + 1, -h + rim - 3, w - 2, 11, 5.5).fill(theme.wood).stroke(line)
+      .roundRect(-w / 2 + 8, -h + rim - 0.5, w * 0.42, 2.5, 1.25).fill({ color: 0xffffff, alpha: 0.65 });
     this.label.position.set(0, -h / 2 + 5);
     this.label.style.wordWrapWidth = w - 16;
     this.write();
@@ -118,8 +126,17 @@ export class Hud {
     this.layout = l;
     const line = { color: theme.ink, width: 2.5 };
     const edge = Math.max(binRect(l, 0).y + 34, l.roomY);
-    this.band.clear().rect(0, 0, l.width, edge).fill(theme.band).moveTo(0, edge).lineTo(l.width, edge).stroke(line);
-    this.dock.clear().roundRect(-20, l.buttons.y - 7, l.width + 40, l.height - l.buttons.y + 60, 26).fill(theme.band).stroke(line);
+    this.band.clear()
+      .rect(0, 0, l.width, edge).fill(theme.band)
+      .rect(0, edge - 9, l.width, 9).fill(theme.trim)
+      .rect(0, edge - 9, l.width, 2.5).fill({ color: 0xffffff, alpha: 0.35 })
+      .moveTo(0, edge).lineTo(l.width, edge).stroke(line);
+    const top = l.buttons.y - 7;
+    this.dock.clear()
+      .rect(0, top, l.width, l.height - top).fill(theme.band)
+      .rect(0, top, l.width, 9).fill(theme.trim)
+      .rect(0, top + 1, l.width, 2.5).fill({ color: 0xffffff, alpha: 0.35 })
+      .moveTo(0, top).lineTo(l.width, top).stroke(line);
     this.bins.forEach((b, i) => {
       const r = binRect(l, i);
       b.place(r.x, r.y, r.w, r.h);
@@ -137,10 +154,15 @@ export class Hud {
     const l = this.layout;
     const r = trayRect(l);
     const colour = { calm: theme.calm, amber: theme.amber, red: theme.red }[this.tone];
-    this.tray.clear().roundRect(r.x, r.y, r.w, r.h, 14).fill(colour).stroke({ color: theme.ink, width: 2.5 });
+    this.tray.clear().roundRect(r.x, r.y, r.w, r.h, 14).fill(colour).stroke({ color: theme.ink, width: 2.5 })
+      .roundRect(r.x + 10, r.y + 2.5, r.w - 20, 2, 1).fill({ color: 0xffffff, alpha: 0.5 });
     for (let i = 0; i < TRAY_SLOTS; i++) {
       const s = slotRect(l, i);
-      this.tray.roundRect(s.x, s.y, s.w, s.h, 9).fill(theme.cream).stroke({ color: theme.ink, width: 1.75 });
+      // Each slot is a shallow dip: shaded at the top, where the edge blocks the light.
+      this.tray
+        .roundRect(s.x, s.y, s.w, s.h, 9).fill(theme.shade)
+        .roundRect(s.x + 1, s.y + 5, s.w - 2, s.h - 6, 8).fill(theme.cream)
+        .roundRect(s.x, s.y, s.w, s.h, 9).stroke({ color: theme.ink, width: 1.75 });
     }
   }
 

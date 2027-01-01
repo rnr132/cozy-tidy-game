@@ -1,5 +1,5 @@
 :root {
-  --band: #8cbfb2; --ink: #4a3024; --cream: #fff8ea; --shade: #e9dcc3; --coral: #e8745a;
+  --band: #86c8bf; --ink: #4a3024; --cream: #fff8ea; --shade: #e9dcc3; --coral: #e8745a;
   font-family: "Baloo 2", ui-rounded, system-ui, sans-serif;
   color: var(--ink);
   color-scheme: light;

@@ -15,6 +15,7 @@ export class Board {
   private readonly halo = new Graphics();
   private readonly sides: Sprite[];
   private readonly sprites: Sprite[];
+  private readonly shadows: Sprite[];
   private layout!: Layout;
   glowing: number | null = null;
 
@@ -41,8 +42,18 @@ export class Board {
       sprite.rotation = item.rotation * rad;
       return sprite;
     });
+    // Each item's own outline, darkened and nudged down, shown only while it lies in the room.
+    this.shadows = this.sprites.map((s) => {
+      const shadow = new Sprite({ texture: s.texture, anchor: 0.5, tint: 0x000000, alpha: 0.24 });
+      shadow.zIndex = s.zIndex - 0.5;
+      shadow.scale.copyFrom(s.scale);
+      shadow.position.set(s.x + 5, s.y + 11);
+      shadow.rotation = s.rotation;
+      s.on('removed', () => void (shadow.visible = false));
+      return shadow;
+    });
     this.pile.sortableChildren = true;
-    this.pile.addChild(...this.sprites);
+    this.pile.addChild(...this.shadows, ...this.sprites);
     this.room.addChild(backdrop, this.pile, this.halo);
     this.container.addChild(...this.sides, this.room);
   }
@@ -56,6 +67,10 @@ export class Board {
       s.width = Math.max(0, l.roomX + 1);
       s.height = ROOM_H * l.scale;
     });
+  }
+
+  get shadowsShown(): number {
+    return this.shadows.filter((s) => s.visible).length;
   }
 
   sprite(id: number): Sprite {
@@ -90,6 +105,7 @@ export class Board {
     const s = this.sprites[id];
     const unit = this.unit(id);
     this.pile.addChild(s);
+    this.shadows[id].visible = true;
     s.alpha = 1;
     s.position.set(item.x, item.y);
     s.rotation = item.rotation * rad;

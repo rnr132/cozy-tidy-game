@@ -1,3 +1,6 @@
 {
-  "salon-1.jpg": ["scissors", "headphones", "hair-dryer"]
+  "salon-1.jpg": ["scissors", "headphones", "hair-dryer"],
+  "salon-2.jpg": ["hairbrush", "spray-bottle", "hand-mirror"],
+  "salon-3.jpg": ["towel", "sunglasses", "plant"],
+  "salon-4.jpg": ["claw-clip", "nail-polish", "perfume", "mug"]
 }

@@ -190,6 +190,7 @@ function exposeForChecks(): void {
       },
       press,
       idle: () => now().director.idle(),
+      shadowsShown: () => now().board.shadowsShown,
       layoutKey: () => now().state.level.items.map((i) => `${i.type}${i.x},${i.y}`).join(' '),
       scaleOf: (id: number) => Math.abs(now().board.sprite(id).getGlobalTransform().d),
       view: () => ({
