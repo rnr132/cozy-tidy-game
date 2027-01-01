@@ -11,19 +11,22 @@ export interface LoadedLevel {
   masks: MaskSet;
 }
 
-async function json<T>(url: string): Promise<T> {
+async function get(url: string): Promise<Response> {
   const reply = await fetch(url);
   if (!reply.ok) throw new Error(`${url}: ${reply.status}`);
-  return reply.json() as Promise<T>;
+  return reply;
 }
+const json = async <T>(url: string) => (await get(url)).json() as Promise<T>;
 
+/** Goes through a blob, because a sandboxed page may not draw a directly linked picture with WebGL. */
 async function texture(url: string): Promise<Texture> {
+  const local = URL.createObjectURL(await (await get(url)).blob());
   const img = new Image();
   await new Promise<void>((done, fail) => {
     img.onload = () => done();
     img.onerror = () => fail(new Error(`Could not load ${url}`));
-    img.src = url;
-  });
+    img.src = local;
+  }).finally(() => URL.revokeObjectURL(local));
   return new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: true, scaleMode: 'linear' }) });
 }
 

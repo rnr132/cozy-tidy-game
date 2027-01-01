@@ -1,6 +1,6 @@
 import 'pixi.js/unsafe-eval';
-import '@fontsource/baloo-2/600.css';
-import '@fontsource/baloo-2/700.css';
+import '@fontsource/baloo-2/latin-600.css';
+import '@fontsource/baloo-2/latin-700.css';
 import './style.css';
 import { Application, Container } from 'pixi.js';
 import { Sounds } from './audio/sounds';
