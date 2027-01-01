@@ -1,0 +1,10 @@
+Use the attached picture only as the style reference. Match its bold dark brown outlines, crisp two-step cel shading, small glossy highlights, chunky shapes and light from the top left.
+
+Create one square image: a sprite sheet of exactly nine separate objects in a neat grid of three rows and three columns. Each object is centered in its own cell, seen from the same slightly raised angle as in the reference, drawn as large as its cell allows, with a wide empty gap on every side. Nothing touches, overlaps or is cut off.
+
+Row 1: three hair scissors, slightly open, same size. First with coral handles, second with turquoise handles, third with sunny yellow handles.
+Row 2: three pairs of over-ear headphones, no cable. First cream and coral, second turquoise and navy, third yellow and brown.
+Row 3: three hair dryers of clearly different shapes, no cord. First coral and cream, second turquoise and white, third yellow and orange.
+
+Background: one perfectly flat, solid pure magenta, hex #FF00FF, filling the whole image, including the holes in the scissor handles and inside the headphone bands. No floor, shadows, gradients, glow or reflections of the background color. Do not use magenta, pink-purple or violet on any object.
+No people, text, letters, logos, grid lines, borders or watermarks.
