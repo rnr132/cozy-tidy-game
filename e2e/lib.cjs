@@ -1,0 +1,50 @@
+// Shared by the browser checks. They play the built game in `dist`, so build first.
+// One server and browser per script; checks run three at a time.
+const { chromium } = require('playwright');
+
+let shared;
+async function start() {
+  const { preview } = await import('vite');
+  const server = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  return { url: server.resolvedUrls.local[0], browser: await chromium.launch() };
+}
+
+async function open({ width = 390, height = 844, before, query = '?debug', reducedMotion = 'no-preference' } = {}) {
+  const { url, browser } = await (shared ??= start());
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  if (before) await before(page, context);
+  await page.goto(url + query);
+  const close = () => context.close();
+  const ready = () => page.waitForFunction(() => window.__tidy?.ready, null, { timeout: 12_000 });
+  const game = (fn, ...args) => page.evaluate(([f, a]) => window.__tidy[f](...a), [fn, args]);
+  const tap = async (id) => {
+    const p = await game('pointOf', id);
+    await page.touchscreen.tap(p.x, p.y);
+  };
+  return { page, errors, close, ready, game, tap };
+}
+
+async function run(name, checks) {
+  let failed = 0;
+  const queue = Object.entries(checks);
+  const worker = async () => {
+    for (let next; (next = queue.shift()); ) {
+      const [title, check] = next;
+      try {
+        await check();
+        console.log(`ok   ${name}: ${title}`);
+      } catch (e) {
+        failed++;
+        console.log(`FAIL ${name}: ${title}\n     ${String(e.stack ?? e).split('\n').slice(0, 4).join('\n     ')}`);
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  process.exit(failed ? 1 : 0);
+}
+
+module.exports = { open, run };

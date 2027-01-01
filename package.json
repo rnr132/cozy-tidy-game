@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "e2e": "vite build --logLevel error && node e2e/all.cjs",
     "make-level": "vite-node tools/make-level.ts"
   },
   "dependencies": {

@@ -1,6 +1,9 @@
 import type { GameEvent, GameState, Level, OpenBin, Step } from './types';
 
 export const TRAY_SLOTS = 7;
+/** The tray warns at these counts: two slots left, then one. */
+export const AMBER_AT = 5;
+export const RED_AT = 6;
 export const OPEN_BINS = 3;
 export const HINTS = 3;
 export const UNDOS = 3;

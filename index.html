@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cozy tidy-up</title>
+    <meta name="claude:search" content="A cozy hidden-object sorting game for phones. Tap items in a cluttered hair salon to sort them into three labelled bins; anything else goes to a seven-slot tray, and a full tray loses. Simple stand-in shapes for now, with hints and undo. Similar genre: tidy-up, organizing and hidden-object puzzles." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#8cbfb2" />
+  </head>
+  <body>
+    <div id="stage" aria-label="Cluttered room. Tap items to sort them."></div>
+    <header id="title-row">
+      <button id="settings" class="round" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.4" /><circle cx="9" cy="17" r="2.4" /></svg>
+      </button>
+      <h1 id="level-name"></h1>
+    </header>
+    <nav id="help" aria-label="Help">
+      <button id="undo" class="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9" /></svg><span>Undo</span><b></b></button>
+      <button id="hint" class="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-4 11.6V16h8v-1.4A6.5 6.5 0 0 0 12 3Z" /></svg><span>Hint</span><b></b></button>
+    </nav>
+    <div id="panels"></div>
+    <div id="safe" aria-hidden="true"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

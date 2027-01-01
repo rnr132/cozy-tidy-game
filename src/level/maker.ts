@@ -76,21 +76,32 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
     let r = random() * totalWeight;
     return spec.zones.find((z) => (r -= z.weight) < 0) ?? spec.zones[0];
   };
-  const piles = Array.from({ length: 9 + Math.floor(random() * 7) }, () => {
-    const zone = pickZone();
-    return { zone, centre: pointIn(zone.polygon, random) };
-  });
-  const spread = 60 + random() * 70;
+  // Each pile takes the emptiest of a few random places, so clutter reaches the whole room.
+  const piles: { zone: Zone; centre: Point }[] = [];
+  const pileCount = 16 + Math.floor(random() * 9);
+  while (piles.length < pileCount) {
+    const options = Array.from({ length: 8 }, () => {
+      const zone = pickZone();
+      const centre = pointIn(zone.polygon, random);
+      const gap = Math.min(...piles.map((p) => Math.hypot(p.centre[0] - centre[0], p.centre[1] - centre[1])), 1e6);
+      return { zone, centre, gap };
+    });
+    piles.push(options.reduce((a, b) => (b.gap > a.gap ? b : a)));
+  }
+  const spread = 40 + random() * 50;
   // How strongly early bins' items rise to the top of the piles. With no help at all,
   // piles this dense are nearly always lost.
   const help = random();
 
+  // Deal items to the piles in turn so that none is left bare.
+  let dealt = Math.floor(random() * pileCount);
+  const deal = shuffle(piles, random);
   const loose = bins.flatMap((bin, order) => {
     const firstLook = Math.floor(random() * 3);
     return Array.from({ length: bin.total }, (_, n) => {
       const look = ((firstLook + n) % 3) as Look;
       const rotation = Math.round((random() * 2 - 1) * MAX_TURN);
-      const pile = piles[Math.floor(random() * piles.length)];
+      const pile = deal[dealt++ % pileCount];
       let centre = pile.centre;
       for (let tries = 0; tries < 20; tries++) {
         const distance = spread * Math.sqrt(-2 * Math.log(1 - random()));

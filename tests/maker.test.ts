@@ -47,6 +47,17 @@ test('a proposed level is valid and stays inside the play area', () => {
   }
 });
 
+test('clutter reaches every part of the room, not just a heap or two', () => {
+  const { x, y, w, h } = PLAY_AREA;
+  const everywhere = { ...spec, zones: [{ name: 'room', weight: 1, polygon: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] as [number, number][] }] };
+  for (let seed = 1; seed <= 20; seed++) {
+    const level = proposeLevel(everywhere, masks, seed);
+    // Twelve tiles, three across and four down.
+    const tiles = new Set(level.items.map((i) => `${Math.floor(((i.x - x) / w) * 3)},${Math.floor(((i.y - y) / h) * 4)}`));
+    expect(tiles.size).toBeGreaterThanOrEqual(11);
+  }
+});
+
 test('uses all three looks of a category', () => {
   const level = proposeLevel(spec, masks, 3);
   for (const t of types) expect(new Set(level.items.filter((i) => i.type === t).map((i) => i.look)).size).toBe(3);
