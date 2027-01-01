@@ -1,136 +1,138 @@
 {
  "id": "salon-3",
  "room": "salon",
- "maxBare": 115,
+ "width": 2800,
+ "maxBare": 145,
+ "help": [0.69, 0.78],
  "lossBand": [
-  0.33,
+  0.25,
   0.47
  ],
  "bins": [
   {
    "type": "hair-dryer",
    "label": "Hair Dryers",
-   "total": 5
+   "total": 8
   },
   {
    "type": "hairbrush",
    "label": "Hairbrushes",
-   "total": 5
+   "total": 8
   },
   {
    "type": "scissors",
    "label": "Scissors",
-   "total": 5
+   "total": 8
   },
   {
    "type": "spray-bottle",
    "label": "Spray Bottles",
-   "total": 5
+   "total": 8
   },
   {
    "type": "hand-mirror",
    "label": "Hand Mirrors",
-   "total": 5
+   "total": 8
   },
   {
    "type": "claw-clip",
    "label": "Claw Clips",
-   "total": 5
+   "total": 8
   },
   {
    "type": "towel",
    "label": "Rolled Towels",
-   "total": 5
+   "total": 8
   },
   {
    "type": "nail-polish",
    "label": "Nail Polish",
-   "total": 5
+   "total": 8
   },
   {
    "type": "perfume",
    "label": "Perfume",
-   "total": 5
+   "total": 8
   },
   {
    "type": "mug",
    "label": "Mugs",
-   "total": 5
+   "total": 8
   },
   {
    "type": "sunglasses",
    "label": "Sunglasses",
-   "total": 5
+   "total": 8
   },
   {
    "type": "headphones",
    "label": "Headphones",
-   "total": 5
+   "total": 8
   },
   {
    "type": "plant",
    "label": "Potted Plants",
-   "total": 5
+   "total": 8
   },
   {
    "type": "comb",
    "label": "Combs",
-   "total": 5
+   "total": 8
   },
   {
    "type": "straightener",
    "label": "Straighteners",
-   "total": 5
+   "total": 8
   },
   {
    "type": "hair-roller",
    "label": "Hair Rollers",
-   "total": 5
+   "total": 8
   },
   {
    "type": "handbag",
    "label": "Handbags",
-   "total": 5
+   "total": 8
   },
   {
    "type": "hat",
    "label": "Hats",
-   "total": 5
+   "total": 8
   },
   {
    "type": "slippers",
    "label": "Slippers",
-   "total": 5
+   "total": 8
   },
   {
    "type": "alarm-clock",
    "label": "Alarm Clocks",
-   "total": 5
+   "total": 8
   },
   {
    "type": "bath-duck",
    "label": "Bath Ducks",
-   "total": 5
+   "total": 8
   },
   {
    "type": "teapot",
    "label": "Teapots",
-   "total": 5
+   "total": 8
   },
   {
    "type": "cupcake",
    "label": "Cupcakes",
-   "total": 5
+   "total": 8
   },
   {
    "type": "hair-bow",
    "label": "Hair Bows",
-   "total": 5
+   "total": 8
   },
   {
    "type": "soft-toy",
    "label": "Soft Toys",
-   "total": 5
+   "total": 8
   }
  ]
 }

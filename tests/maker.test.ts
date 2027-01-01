@@ -58,6 +58,16 @@ test('clutter reaches every part of the room, not just a heap or two', () => {
   }
 });
 
+test('a level can ask for items of early bins to lie on top', () => {
+  const rank = (help: [number, number]) => {
+    const level = proposeLevel({ ...spec, help }, masks, 4);
+    const early = new Set(level.bins.slice(0, 4).map((b) => b.type));
+    const ids = level.items.filter((i) => early.has(i.type)).map((i) => i.id);
+    return ids.reduce((a, b) => a + b) / ids.length;
+  };
+  expect(rank([1, 1])).toBeGreaterThan(rank([0, 0]) + 10);
+});
+
 test('a wide room is filled from end to end', () => {
   const wide = { ...spec, width: 3000, zones: [{ name: 'floor', weight: 1, polygon: [[40, 900], [2960, 900], [2960, 1740], [40, 1740]] as [number, number][] }] };
   const level = proposeLevel(wide, masks, 3);

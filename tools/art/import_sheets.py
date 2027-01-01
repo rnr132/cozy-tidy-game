@@ -20,11 +20,25 @@ def style_palette() -> list[tuple[int, int, int]]:
     return [tuple(flat[i:i + 3]) for i in range(0, 72, 3)] + [(66, 78, 115), (40, 48, 78), (250, 212, 66), (208, 52, 56)]
 
 
+# How the room's picture sits in the room: units per picture pixel, and the height of its top edge in units.
+ROOM_SCALE, ROOM_TOP, ROOM_H = 1.4, 255, 1920
+ROOM_PIXELS_PER_UNIT = 1.25
+
+
 def export_room() -> None:
-    room = Image.open(ROOT / "art/sheets/salon-room.jpg").convert("RGB").resize((1350, 2400), Image.Resampling.LANCZOS)
+    picture = Image.open(ROOT / "art/sheets/salon-room-wide.jpg").convert("RGB")
+    k = ROOM_SCALE * ROOM_PIXELS_PER_UNIT
+    w, h = round(picture.width * k), round(picture.height * k)
+    picture = picture.resize((w, h), Image.Resampling.LANCZOS)
+    room = Image.new("RGB", (w, round(ROOM_H * ROOM_PIXELS_PER_UNIT)))
+    top = round(ROOM_TOP * ROOM_PIXELS_PER_UNIT)
+    # Above and below, where the bins and buttons are, the wall and floor simply go on.
+    room.paste(picture.crop((0, 4, w, 8)).resize((w, top + 8)), (0, 0))
+    room.paste(picture.crop((0, h - 8, w, h - 4)).resize((w, room.height - top - h + 8)), (0, top + h - 8))
+    room.paste(picture.crop((0, 4, w, h - 4)), (0, top + 4))
     # Slightly faded, so that the items stand out against it.
-    faded = Image.blend(room, Image.new("RGB", room.size, (255, 246, 230)), 0.24)
-    faded.save(OUT / "room.webp", "WEBP", quality=88, method=6)
+    faded = Image.blend(room, Image.new("RGB", room.size, (255, 246, 230)), 0.2)
+    faded.save(OUT / "room.webp", "WEBP", quality=86, method=6)
 
 
 def main() -> int:

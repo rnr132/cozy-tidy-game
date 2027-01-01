@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { ITEMS, open, run, wide } = require('./lib.cjs');
+const { ITEMS, WIDTH, open, run } = require('./lib.cjs');
 
 const trayOnly = async (g, n) => {
   for (let i = 0; i < n; i++) {
@@ -96,20 +96,20 @@ run('play', {
     assert.equal((await g.game('state')).remaining.includes(inView[0]), false);
   }),
   'a wide room opens by sliding from one end to the middle': async () => {
-    const g = await open({ before: wide(3000) });
+    const g = await open();
     try {
       await g.page.waitForFunction(() => window.__tidy?.ready);
       const [left] = await g.game('span');
-      assert.ok(left < 700, `starts at ${left}`);
+      assert.ok(left < WIDTH / 4, `starts at ${left}`);
       await g.ready();
       const [from, to] = await g.game('span');
-      assert.ok(Math.abs((from + to) / 2 - 1500) < 2, `ends at ${from} to ${to}`);
+      assert.ok(Math.abs((from + to) / 2 - WIDTH / 2) < 2, `ends at ${from} to ${to}`);
       assert.deepEqual(g.errors, []);
     } finally {
       await g.close();
     }
   },
-  'a finger slides a wide room from end to end, a flick carries on, and a touch stops it': withGame({ before: wide(3000) }, async (g) => {
+  'a finger slides a wide room from end to end, a flick carries on, and a touch stops it': withGame({}, async (g) => {
     const touch = await g.page.context().newCDPSession(g.page);
     const send = (type, points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
     const drag = async (from, to, pause) => {
@@ -130,7 +130,7 @@ run('play', {
     assert.equal((await g.game('span'))[0], moved);
     // Let go in full swing: it slides on, until touched.
     // Done inside the page without letting go of the thread: on a busy machine anything else is too slow to be a flick.
-    const slid = await g.page.evaluate(async () => {
+    const flick = () => g.page.evaluate(async () => {
       const t = window.__tidy;
       const finger = (kind, x) => document.querySelector('canvas').dispatchEvent(new PointerEvent(kind, { pointerId: 9, clientX: x, clientY: 500, bubbles: true }));
       finger('pointerdown', 100);
@@ -143,6 +143,7 @@ run('play', {
       await new Promise((r) => setTimeout(r, 300));
       return { by: from - t.span()[0], gliding: t.gliding() };
     });
+    const slid = await flick();
     assert.ok(slid.by > 100 && slid.gliding, JSON.stringify(slid));
     await send('touchStart', [[200, 500]]);
     assert.equal(await g.game('gliding'), false);
@@ -153,11 +154,14 @@ run('play', {
     await send('touchEnd', []);
     for (let i = 0; i < 12; i++) await drag(80, 360, true);
     assert.ok(Math.abs((await g.game('span'))[0]) < 1);
+    await flick(); // against the end of the room, where there is nowhere to go
+    assert.ok(Math.abs((await g.game('span'))[0]) < 1);
+    assert.deepEqual(g.errors, []);
     for (let i = 0; i < 12; i++) await drag(360, 80, true);
-    assert.ok(Math.abs((await g.game('span'))[1] - 3000) < 1);
+    assert.ok(Math.abs((await g.game('span'))[1] - WIDTH) < 1);
     assert.equal((await g.game('state')).remaining.length, ITEMS, 'sliding takes nothing');
   }),
-  'hint and undo slide the room to an item that is out of sight': withGame({ before: wide(3000) }, async (g) => {
+  'hint and undo slide the room to an item that is out of sight': withGame({}, async (g) => {
     const s = await g.game('state');
     const wanted = s.open.map((b) => b.type);
     const far = async (ids) => {
@@ -168,7 +172,7 @@ run('play', {
     const { items } = require('../public/levels/salon-3.json');
     // Go to the other end before undoing.
     const ends = items.map((i) => i.id).sort((a, b) => items[a].x - items[b].x);
-    await g.game('show', items[other].x > 540 ? ends[0] : ends.at(-1));
+    await g.game('show', items[other].x > WIDTH / 2 ? ends[0] : ends.at(-1));
     assert.equal(await g.game('inSight', other), false);
     await g.page.getByRole('button', { name: /^Undo/ }).click();
     await g.page.waitForTimeout(700);

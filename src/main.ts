@@ -221,7 +221,9 @@ new Gestures(stage, {
     if (speed < 0.15 || settings.still) return;
     // The ease starts at four times its average speed, so the room leaves the finger as fast as the finger moved.
     const to = clampView(layout, { ...view, x: view.x + vx * 275, y: view.y + vy * 275 });
-    glideTo(to, Math.min(1.1, (4 * Math.hypot(to.x - view.x, to.y - view.y)) / speed / 1000), 'power3.out');
+    const distance = Math.hypot(to.x - view.x, to.y - view.y);
+    if (distance < 1) return; // already at the end of the room
+    glideTo(to, Math.min(1.1, (4 * distance) / speed / 1000), 'power3.out');
   },
 });
 undoButton.addEventListener('click', () => {

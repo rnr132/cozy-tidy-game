@@ -24,6 +24,8 @@ export interface LevelSpec {
   lossBand: [number, number];
   /** No spot in the zones may be further than this from an item, in room units. */
   maxBare?: number;
+  /** Range for how strongly items of early bins rise to the top, 0 to 1. Large levels are only fair in a narrow one. */
+  help?: [number, number];
 }
 
 type Random = () => number;
@@ -96,7 +98,8 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
   const spread = 22 + random() * 30;
   // How strongly early bins' items rise to the top of the piles. With no help at all,
   // piles this dense are nearly always lost.
-  const help = random();
+  const [least, most] = spec.help ?? [0, 1];
+  const help = least + random() * (most - least);
 
   // Deal items to the piles in turn so that none is left bare.
   let dealt = Math.floor(random() * pileCount);
@@ -154,6 +157,9 @@ export function makeLevel(
     const level = proposeLevel(spec, masks, seed * 100_003 + i);
     if (spec.maxBare && barePatch(level, spec.zones) > spec.maxBare) continue;
     const cov = new Coverage(level.items, masks);
+    // Most layouts are always or never lost, which a handful of games shows.
+    const few = casualLossRate(level, cov, 8, 3);
+    if ((few === 0 && low > 0.2) || (few === 1 && high < 0.8)) continue;
     const rough = casualLossRate(level, cov, 30, 1);
     if (rough < low - 0.15 || rough > high + 0.15) continue;
     const lossRate = casualLossRate(level, cov, 200, 2);

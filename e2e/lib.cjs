@@ -35,7 +35,8 @@ async function open({ width = 390, height = 844, before, query = '?debug', reduc
 
 async function run(name, checks) {
   let failed = 0;
-  const queue = Object.entries(checks);
+  // ONLY='part of a title' runs just the checks with that in their name.
+  const queue = Object.entries(checks).filter(([title]) => title.includes(process.env.ONLY ?? ''));
   const worker = async () => {
     for (let next; (next = queue.shift()); ) {
       const [title, check] = next;
@@ -54,13 +55,6 @@ async function run(name, checks) {
 
 /** How many items the level starts with. */
 const ITEMS = require('../public/levels/salon-3.json').items.length;
+const WIDTH = require('../public/levels/salon-3.json').width;
 
-/** Serves the level in a room of this width, with the clutter spread out to match. */
-const wide = (width) => (page) =>
-  page.route('**/salon-3.json', async (route) => {
-    const level = await (await route.fetch()).json();
-    const by = width / (level.width ?? 1080);
-    await route.fulfill({ json: { ...level, width, items: level.items.map((i) => ({ ...i, x: i.x * by })) } });
-  });
-
-module.exports = { ITEMS, wide, open, run };
+module.exports = { ITEMS, WIDTH, open, run };

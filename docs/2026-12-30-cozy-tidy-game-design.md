@@ -78,7 +78,7 @@ The tray turns amber with two slots left and red with one left, so a loss never 
 |---|---|---|
 | 1 | about 60 | 7 to 8 |
 | 2 | about 85 | 10 |
-| 3 | about 125 | 25, five to a box |
+| 3 | 200 | 25, eight to a box |
 | 4 | about 130 | 15 to 16 |
 | 5 | about 150 | 18 to 19 |
 
