@@ -1,0 +1,6 @@
+node_modules
+dist
+art/raw
+__pycache__
+*.log
+.superpowers
