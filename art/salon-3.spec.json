@@ -1,0 +1,75 @@
+{
+ "id": "salon-3",
+ "room": "salon",
+ "lossBand": [
+  0.2,
+  0.6
+ ],
+ "bins": [
+  {
+   "type": "hair-dryer",
+   "label": "Hair Dryers",
+   "total": 6
+  },
+  {
+   "type": "hairbrush",
+   "label": "Hairbrushes",
+   "total": 6
+  },
+  {
+   "type": "scissors",
+   "label": "Scissors",
+   "total": 5
+  },
+  {
+   "type": "spray-bottle",
+   "label": "Spray Bottles",
+   "total": 6
+  },
+  {
+   "type": "hand-mirror",
+   "label": "Hand Mirrors",
+   "total": 6
+  },
+  {
+   "type": "claw-clip",
+   "label": "Claw Clips",
+   "total": 5
+  },
+  {
+   "type": "towel",
+   "label": "Rolled Towels",
+   "total": 6
+  },
+  {
+   "type": "nail-polish",
+   "label": "Nail Polish",
+   "total": 5
+  },
+  {
+   "type": "perfume",
+   "label": "Perfume",
+   "total": 6
+  },
+  {
+   "type": "mug",
+   "label": "Mugs",
+   "total": 6
+  },
+  {
+   "type": "sunglasses",
+   "label": "Sunglasses",
+   "total": 6
+  },
+  {
+   "type": "headphones",
+   "label": "Headphones",
+   "total": 6
+  },
+  {
+   "type": "plant",
+   "label": "Potted Plants",
+   "total": 6
+  }
+ ]
+}

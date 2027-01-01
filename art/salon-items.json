@@ -1,0 +1,15 @@
+{
+  "hair-dryer": { "label": "Hair Dryers", "longest": 260, "total": 6 },
+  "hairbrush": { "label": "Hairbrushes", "longest": 250, "total": 6 },
+  "scissors": { "label": "Scissors", "longest": 210, "total": 5 },
+  "spray-bottle": { "label": "Spray Bottles", "longest": 250, "total": 6 },
+  "hand-mirror": { "label": "Hand Mirrors", "longest": 250, "total": 6 },
+  "claw-clip": { "label": "Claw Clips", "longest": 180, "total": 5 },
+  "towel": { "label": "Rolled Towels", "longest": 250, "total": 6 },
+  "nail-polish": { "label": "Nail Polish", "longest": 170, "total": 5 },
+  "perfume": { "label": "Perfume", "longest": 180, "total": 6 },
+  "mug": { "label": "Mugs", "longest": 180, "total": 6 },
+  "sunglasses": { "label": "Sunglasses", "longest": 210, "total": 6 },
+  "headphones": { "label": "Headphones", "longest": 250, "total": 6 },
+  "plant": { "label": "Potted Plants", "longest": 260, "total": 6 }
+}
