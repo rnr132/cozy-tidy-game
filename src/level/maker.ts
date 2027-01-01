@@ -21,6 +21,8 @@ export interface LevelSpec {
   zones: Zone[];
   /** Accepted share of casual attempts lost. */
   lossBand: [number, number];
+  /** No spot in the zones may be further than this from an item, in room units. */
+  maxBare?: number;
 }
 
 type Random = () => number;
@@ -78,9 +80,9 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
   };
   // Each pile takes the emptiest of a few random places, so clutter reaches the whole room.
   const piles: { zone: Zone; centre: Point }[] = [];
-  const pileCount = 16 + Math.floor(random() * 9);
+  const pileCount = 26 + Math.floor(random() * 11);
   while (piles.length < pileCount) {
-    const options = Array.from({ length: 8 }, () => {
+    const options = Array.from({ length: 24 }, () => {
       const zone = pickZone();
       const centre = pointIn(zone.polygon, random);
       const gap = Math.min(...piles.map((p) => Math.hypot(p.centre[0] - centre[0], p.centre[1] - centre[1])), 1e6);
@@ -88,7 +90,7 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
     });
     piles.push(options.reduce((a, b) => (b.gap > a.gap ? b : a)));
   }
-  const spread = 40 + random() * 50;
+  const spread = 22 + random() * 30;
   // How strongly early bins' items rise to the top of the piles. With no help at all,
   // piles this dense are nearly always lost.
   const help = random();
@@ -123,6 +125,20 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
   return { id: spec.id, room: spec.room, items, bins };
 }
 
+/** How far the emptiest spot in the zones is from the nearest item. */
+export function barePatch(level: Level, zones: readonly Zone[]): number {
+  const step = 30;
+  let widest = 0;
+  for (const { polygon } of zones) {
+    const xs = polygon.map((p) => p[0]);
+    const ys = polygon.map((p) => p[1]);
+    for (let y = Math.min(...ys) + 1; y < Math.max(...ys); y += step)
+      for (let x = Math.min(...xs) + 1; x < Math.max(...xs); x += step)
+        if (inside([x, y], polygon)) widest = Math.max(widest, Math.min(...level.items.map((i) => Math.hypot(i.x - x, i.y - y))));
+  }
+  return widest;
+}
+
 /** The first proposal that can be won without help and that a casual player loses often enough. */
 export function makeLevel(
   spec: LevelSpec,
@@ -133,6 +149,7 @@ export function makeLevel(
   const [low, high] = spec.lossBand;
   for (let i = 0; i < tries; i++) {
     const level = proposeLevel(spec, masks, seed * 100_003 + i);
+    if (spec.maxBare && barePatch(level, spec.zones) > spec.maxBare) continue;
     const cov = new Coverage(level.items, masks);
     const rough = casualLossRate(level, cov, 30, 1);
     if (rough < low - 0.15 || rough > high + 0.15) continue;

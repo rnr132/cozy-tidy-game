@@ -1,5 +1,5 @@
 import { Coverage, type AlphaMask, type MaskSet } from '../src/level/coverage';
-import { makeLevel, PLAY_AREA, proposeLevel, type LevelSpec } from '../src/level/maker';
+import { barePatch, makeLevel, PLAY_AREA, proposeLevel, type LevelSpec } from '../src/level/maker';
 import { casualLossRate } from '../src/level/solver';
 import { newGame, tapItem, validateLevel } from '../src/rules/game';
 
@@ -56,6 +56,21 @@ test('clutter reaches every part of the room, not just a heap or two', () => {
     const tiles = new Set(level.items.map((i) => `${Math.floor(((i.x - x) / w) * 3)},${Math.floor(((i.y - y) / h) * 4)}`));
     expect(tiles.size).toBeGreaterThanOrEqual(11);
   }
+});
+
+test('a bare patch is measured from the emptiest spot to the nearest item', () => {
+  const level = proposeLevel(spec, masks, 1);
+  const floor = { name: 'floor', weight: 1, polygon: [[0, 0], [600, 0], [600, 600], [0, 600]] as [number, number][] };
+  const corner = { ...level, items: [{ ...level.items[0], x: 0, y: 0 }] };
+  expect(barePatch(corner, [floor])).toBeGreaterThan(800); // the far corner is 849 away
+  const grid = { ...level, items: [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].map((k) => ({ ...level.items[0], x: i * 200, y: k * 200 }))) };
+  expect(barePatch(grid, [floor])).toBeLessThan(150); // the middle of a 200-wide square is 141 away
+});
+
+test('an accepted level leaves no bare patch wider than allowed', () => {
+  const made = makeLevel({ ...spec, maxBare: 190 }, masks, 1, 800)!;
+  expect(made).not.toBeNull();
+  expect(barePatch(made.level, spec.zones)).toBeLessThanOrEqual(190);
 });
 
 test('uses all three looks of a category', () => {

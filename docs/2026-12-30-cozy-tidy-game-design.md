@@ -162,6 +162,7 @@ Tools: TypeScript, PixiJS for drawing, Vite for building. The same game can be w
 - **Rules:** bins, tray, help limits, winning and losing. No drawing code, so it can be tested alone.
 - **Level data:** one file per level listing the room, item positions, layer order and bin order.
 - **Level maker:** places items in allowed areas of a room and proposes a bin order.
+- **Even spread:** a layout is rejected when any spot where clutter may lie is too far from the nearest item (`maxBare` in the level's spec).
 - **Solver:** plays each level and must find a win without help. It follows the same rule as the player: only items with nothing on top can be picked up. It also plays each level as a casual player, who taps matching items when they can and guesses when they cannot. That player should lose 20% to 60% of attempts at mid-room levels, so losing is a real possibility (my call, tuned in review).
 - **Display and sound:** draws the state and plays animations.
 - **Saves:** finished levels, the level in progress (including help already used) and settings, stored on the phone.
