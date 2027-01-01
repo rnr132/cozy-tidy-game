@@ -1,0 +1,11 @@
+Use the attached pictures only as the style reference. Match their bold dark outlines, crisp two-step cel shading, small glossy highlights, chunky shapes and light from the top left.
+
+Create one square image: a sprite sheet of exactly twelve separate objects in a neat grid of four rows and three columns. Each object is centered in its own cell, seen from the same slightly raised angle as in the reference, drawn as large as its cell allows, with a wide empty gap on every side. Nothing touches, overlaps or is cut off. Within each row, the three objects must have clearly different shapes and designs, not recolored copies.
+
+Row 1: three hair claw clips with clearly visible teeth. First a wide curved clip in coral, second a small butterfly-shaped clip in turquoise, third a long slim clip in brown tortoiseshell.
+Row 2: three nail polish bottles with tall narrow caps. First a round bottle in red, second a square bottle in turquoise, third a small teardrop bottle in yellow. All opaque.
+Row 3: three perfume bottles, each with a round squeeze bulb. First a faceted bottle in amber, second a round bottle in green, third a tall bottle in pale blue. All opaque, not see-through.
+Row 4: three mugs with one handle, no steam. First tall in yellow, second wide in cream with coral dots, third rounded in navy.
+
+Background: one perfectly flat, solid pure magenta, hex #FF00FF, filling the whole image, including every gap and hole in the objects. No floor, shadows, gradients, glow or reflections of the background color. Do not use magenta, pink-purple or violet on any object.
+No people, text, letters, logos, grid lines, borders or watermarks.

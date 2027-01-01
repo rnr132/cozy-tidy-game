@@ -1,7 +1,7 @@
 {
   "hair-dryer": { "label": "Hair Dryers", "longest": 260, "total": 6 },
   "hairbrush": { "label": "Hairbrushes", "longest": 250, "total": 6 },
-  "scissors": { "label": "Scissors", "longest": 210, "total": 5 },
+  "scissors": { "label": "Scissors", "longest": 235, "total": 5 },
   "spray-bottle": { "label": "Spray Bottles", "longest": 250, "total": 6 },
   "hand-mirror": { "label": "Hand Mirrors", "longest": 250, "total": 6 },
   "claw-clip": { "label": "Claw Clips", "longest": 180, "total": 5 },

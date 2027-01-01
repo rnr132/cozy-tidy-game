@@ -1,0 +1,10 @@
+Use the attached pictures only as the style reference. Match their bold dark outlines, crisp two-step cel shading, small glossy highlights, chunky shapes and light from the top left.
+
+Create one square image: a sprite sheet of exactly nine separate objects in a neat grid of three rows and three columns. Each object is centered in its own cell, seen from the same slightly raised angle as in the reference, drawn as large as its cell allows, with a wide empty gap on every side. Nothing touches, overlaps or is cut off. Within each row, the three objects must have clearly different shapes and designs, not recolored copies.
+
+Row 1: three rolled towels. First coral with a cream stripe, second turquoise tied with string, third cream with yellow edges and a looser roll.
+Row 2: three pairs of sunglasses, arms open, dark lenses. First round frames in turquoise, second cat-eye frames in coral, third chunky square frames in brown tortoiseshell.
+Row 3: three small potted plants. First a leafy plant in a turquoise pot, second a round cactus in a terracotta pot, third a spiky aloe in a cream pot.
+
+Background: one perfectly flat, solid pure magenta, hex #FF00FF, filling the whole image, including every gap and hole in the objects. No floor, shadows, gradients, glow or reflections of the background color. Do not use magenta, pink-purple or violet on any object.
+No people, text, letters, logos, grid lines, borders or watermarks.
