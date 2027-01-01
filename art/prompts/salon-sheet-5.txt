@@ -1,0 +1,10 @@
+Use the attached pictures only as the style reference. Match their bold dark outlines, crisp two-step cel shading, small glossy highlights, chunky shapes and light from the top left.
+
+Create one square image: a sprite sheet of exactly nine separate objects in a neat grid of three rows and three columns. Each object is centered in its own cell, seen from the same slightly raised angle as in the reference, drawn as large as its cell allows, with a wide empty gap on every side. Nothing touches, overlaps or is cut off. Within each row, the three objects must have clearly different shapes and designs, not recolored copies.
+
+Row 1: three hair combs with clearly visible teeth. First a wide-tooth comb with a handle in coral, second a slim rat-tail comb in turquoise, third a curved half-moon wooden comb in honey brown.
+Row 2: three hair straighteners and curling tools, no cord. First a flat straightener, slightly open, in turquoise, second a round curling iron with a clamp in yellow, third a chunky crimping iron in coral.
+Row 3: three hair rollers, one single roller each. First a fat bristly roller in yellow, second a slim foam roller with a clip in coral, third a ridged roller with round holes in turquoise.
+
+Background: one perfectly flat, solid pure magenta, hex #FF00FF, filling the whole image, including every gap and hole in the objects. No floor, shadows, gradients, glow or reflections of the background color. Do not use magenta, pink-purple or violet on any object.
+No people, text, letters, logos, grid lines, borders or watermarks.

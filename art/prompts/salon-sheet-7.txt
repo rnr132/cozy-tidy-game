@@ -1,0 +1,10 @@
+Use the attached pictures only as the style reference. Match their bold dark outlines, crisp two-step cel shading, small glossy highlights, chunky shapes and light from the top left.
+
+Create one square image: a sprite sheet of exactly nine separate objects in a neat grid of three rows and three columns. Each object is centered in its own cell, seen from the same slightly raised angle as in the reference, drawn as large as its cell allows, with a wide empty gap on every side. Nothing touches, overlaps or is cut off. Within each row, the three objects must have clearly different shapes and designs, not recolored copies.
+
+Row 1: three alarm clocks with plain dials, two hands and no numbers. First a round clock with two bells in coral, second a square clock with rounded corners in yellow, third an egg-shaped clock with little feet in turquoise.
+Row 2: three bath ducks. First a classic duck in yellow, second a duck wearing a sailor hat in white and navy, third a sleeping duck with closed eyes in turquoise.
+Row 3: three teapots with lid and spout. First a round teapot in turquoise, second a tall teapot in cream with coral dots, third a low wide teapot in navy.
+
+Background: one perfectly flat, solid pure magenta, hex #FF00FF, filling the whole image, including every gap and hole in the objects. No floor, shadows, gradients, glow or reflections of the background color. Do not use magenta, pink-purple or violet on any object.
+No people, text, letters, logos, grid lines, borders or watermarks.
