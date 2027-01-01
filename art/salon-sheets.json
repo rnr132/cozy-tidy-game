@@ -2,5 +2,9 @@
   "salon-1.jpg": ["scissors", "headphones", "hair-dryer"],
   "salon-2.jpg": ["hairbrush", "spray-bottle", "hand-mirror"],
   "salon-3.jpg": ["towel", "sunglasses", "plant"],
-  "salon-4.jpg": ["claw-clip", "nail-polish", "perfume", "mug"]
+  "salon-4.jpg": ["claw-clip", "nail-polish", "perfume", "mug"],
+  "salon-5.jpg": ["comb", "straightener", "hair-roller"],
+  "salon-6.jpg": ["handbag", "hat", "slippers"],
+  "salon-7.jpg": ["alarm-clock", "bath-duck", "teapot"],
+  "salon-8.jpg": ["cupcake", "hair-bow", "soft-toy"]
 }

@@ -16,8 +16,8 @@ OUT = ROOT / "public/art/salon"
 def style_palette() -> list[tuple[int, int, int]]:
     img = Image.open(ROOT / "art/style/b-bright.jpg").convert("RGB").resize((400, 400)).quantize(24)
     flat = img.getpalette()[:72]
-    # Navy is not in the sample but is asked for in the prompts, to add variety.
-    return [tuple(flat[i:i + 3]) for i in range(0, 72, 3)] + [(66, 78, 115), (40, 48, 78)]
+    # Navy, duck yellow and bow red are not in the sample but are asked for in the prompts, to add variety.
+    return [tuple(flat[i:i + 3]) for i in range(0, 72, 3)] + [(66, 78, 115), (40, 48, 78), (250, 212, 66), (208, 52, 56)]
 
 
 def export_room() -> None:
