@@ -80,7 +80,8 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
   };
   // Each pile takes the emptiest of a few random places, so clutter reaches the whole room.
   const piles: { zone: Zone; centre: Point }[] = [];
-  const pileCount = 26 + Math.floor(random() * 11);
+  const count = bins.reduce((sum, b) => sum + b.total, 0);
+  const pileCount = Math.round(count * (0.35 + random() * 0.14));
   while (piles.length < pileCount) {
     const options = Array.from({ length: 24 }, () => {
       const zone = pickZone();

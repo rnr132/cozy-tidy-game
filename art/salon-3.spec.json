@@ -1,73 +1,73 @@
 {
  "id": "salon-3",
  "room": "salon",
- "maxBare": 128,
+ "maxBare": 115,
  "lossBand": [0.33, 0.47],
  "bins": [
   {
    "type": "hair-dryer",
    "label": "Hair Dryers",
-   "total": 6
+   "total": 9
   },
   {
    "type": "hairbrush",
    "label": "Hairbrushes",
-   "total": 6
+   "total": 9
   },
   {
    "type": "scissors",
    "label": "Scissors",
-   "total": 5
+   "total": 9
   },
   {
    "type": "spray-bottle",
    "label": "Spray Bottles",
-   "total": 6
+   "total": 9
   },
   {
    "type": "hand-mirror",
    "label": "Hand Mirrors",
-   "total": 6
+   "total": 9
   },
   {
    "type": "claw-clip",
    "label": "Claw Clips",
-   "total": 5
+   "total": 9
   },
   {
    "type": "towel",
    "label": "Rolled Towels",
-   "total": 6
+   "total": 9
   },
   {
    "type": "nail-polish",
    "label": "Nail Polish",
-   "total": 5
+   "total": 9
   },
   {
    "type": "perfume",
    "label": "Perfume",
-   "total": 6
+   "total": 9
   },
   {
    "type": "mug",
    "label": "Mugs",
-   "total": 6
+   "total": 9
   },
   {
    "type": "sunglasses",
    "label": "Sunglasses",
-   "total": 6
+   "total": 9
   },
   {
    "type": "headphones",
    "label": "Headphones",
-   "total": 6
+   "total": 9
   },
   {
    "type": "plant",
    "label": "Potted Plants",
-   "total": 6
+   "total": 9
   }
  ]
 }

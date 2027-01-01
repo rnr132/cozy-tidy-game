@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { open, run } = require('./lib.cjs');
+const { ITEMS, open, run } = require('./lib.cjs');
 
 const withGame = (opts, body) => async () => {
   const g = await open(opts);
@@ -30,23 +30,23 @@ run('panels', {
     await button(/^Undo/).click();
     await button(/^Hint/).click();
     await fillTray(g, 7);
-    await g.page.getByText('68 items left').waitFor();
+    await g.page.getByText(`${ITEMS - 7} items left`).waitFor();
     await button('Try again').click();
     const s = await g.game('state');
     assert.equal(s.status, 'playing');
-    assert.equal(s.remaining.length, 75);
+    assert.equal(s.remaining.length, ITEMS);
     assert.deepEqual([s.hintsLeft, s.undosLeft], [3, 3]);
     assert.equal(await g.game('layoutKey'), first);
     await g.game('idle');
     assert.deepEqual((await g.game('view')).tray, []);
     await g.tap((await g.game('solution'))[0]);
-    assert.equal((await g.game('state')).remaining.length, 74);
+    assert.equal((await g.game('state')).remaining.length, ITEMS - 1);
   }),
   'winning shows the clean room and offers another go': withGame({}, async (g, button) => {
     await win(g);
     await button('Play again').waitFor({ timeout: 15_000 });
     await button('Play again').click();
-    assert.equal((await g.game('state')).remaining.length, 75);
+    assert.equal((await g.game('state')).remaining.length, ITEMS);
   }),
   'undo and hint count down and stop at zero': withGame({}, async (g, button) => {
     assert.equal(await button('Undo, 3 left').isDisabled(), true); // nothing in the tray yet
@@ -75,7 +75,7 @@ run('panels', {
     await button(/^Undo/).click();
     await g.game('idle');
     assert.deepEqual((await g.game('view')).tray, []);
-    assert.equal((await g.game('view')).roomItems, 75);
+    assert.equal((await g.game('view')).roomItems, ITEMS);
   }),
   'a tap on any button unlocks sound': withGame(
     { before: (page) => page.addInitScript(() => { window.resumed = 0; AudioContext.prototype.resume = async () => void window.resumed++; Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' }); }) },
@@ -93,14 +93,14 @@ run('panels', {
     await sound.click();
     assert.equal(await sound.isChecked(), false);
     await button('Restart level').click();
-    assert.equal((await g.game('state')).remaining.length, 75);
+    assert.equal((await g.game('state')).remaining.length, ITEMS);
     assert.equal(await sound.isVisible(), false);
   }),
   'the room cannot be tapped through an open panel': withGame({}, async (g, button) => {
     const p = await g.game('pointOf', (await g.game('solution'))[0]);
     await button('Settings').click();
     await g.page.touchscreen.tap(p.x, p.y);
-    assert.equal((await g.game('state')).remaining.length, 75);
+    assert.equal((await g.game('state')).remaining.length, ITEMS);
   }),
   'the game plays on when the phone has no sound': withGame(
     { before: (page) => page.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; }) },

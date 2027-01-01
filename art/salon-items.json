@@ -1,15 +1,15 @@
 {
-  "hair-dryer": { "label": "Hair Dryers", "longest": 145, "total": 6 },
-  "hairbrush": { "label": "Hairbrushes", "longest": 136, "total": 6 },
-  "scissors": { "label": "Scissors", "longest": 136, "total": 5 },
-  "spray-bottle": { "label": "Spray Bottles", "longest": 136, "total": 6 },
-  "hand-mirror": { "label": "Hand Mirrors", "longest": 141, "total": 6 },
-  "claw-clip": { "label": "Claw Clips", "longest": 104, "total": 5 },
-  "towel": { "label": "Rolled Towels", "longest": 150, "total": 6 },
-  "nail-polish": { "label": "Nail Polish", "longest": 92, "total": 5 },
-  "perfume": { "label": "Perfume", "longest": 113, "total": 6 },
-  "mug": { "label": "Mugs", "longest": 101, "total": 6 },
-  "sunglasses": { "label": "Sunglasses", "longest": 119, "total": 6 },
-  "headphones": { "label": "Headphones", "longest": 145, "total": 6 },
-  "plant": { "label": "Potted Plants", "longest": 163, "total": 6 }
+  "hair-dryer": { "label": "Hair Dryers", "longest": 145, "total": 9 },
+  "hairbrush": { "label": "Hairbrushes", "longest": 136, "total": 9 },
+  "scissors": { "label": "Scissors", "longest": 136, "total": 9 },
+  "spray-bottle": { "label": "Spray Bottles", "longest": 136, "total": 9 },
+  "hand-mirror": { "label": "Hand Mirrors", "longest": 141, "total": 9 },
+  "claw-clip": { "label": "Claw Clips", "longest": 104, "total": 9 },
+  "towel": { "label": "Rolled Towels", "longest": 150, "total": 9 },
+  "nail-polish": { "label": "Nail Polish", "longest": 92, "total": 9 },
+  "perfume": { "label": "Perfume", "longest": 113, "total": 9 },
+  "mug": { "label": "Mugs", "longest": 101, "total": 9 },
+  "sunglasses": { "label": "Sunglasses", "longest": 119, "total": 9 },
+  "headphones": { "label": "Headphones", "longest": 145, "total": 9 },
+  "plant": { "label": "Potted Plants", "longest": 163, "total": 9 }
 }

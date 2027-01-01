@@ -259,7 +259,9 @@ function exposeForChecks(): void {
         for (const margin of [4, 3, 2, 1, 0])
           for (let dy = -150; dy <= 150; dy += CELL)
             for (let dx = -150; dx <= 150; dx += CELL) {
-              const [x, y, m] = [item.x + dx, item.y + dy, margin * CELL];
+              // The middle of a cell, so that rounding on the way to the screen cannot change the item.
+              const middle = (v: number) => (Math.floor(v / CELL) + 0.5) * CELL;
+              const [x, y, m] = [middle(item.x + dx), middle(item.y + dy), margin * CELL];
               if (is(x, y) && is(x - m, y) && is(x + m, y) && is(x, y - m) && is(x, y + m))
                 return { x: seen.roomX + x * seen.scale, y: seen.roomY + y * seen.scale };
             }

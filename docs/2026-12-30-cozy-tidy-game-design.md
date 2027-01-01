@@ -40,7 +40,7 @@ App Store release, accounts, cloud saves, room decorating, daily levels, backgro
 5. Near the end there may be only two bins or one.
 6. When the last item is sorted, the clean room is revealed.
 
-Each category appears in one bin per level, and its item count equals the bin total (5 to 7).
+Each category appears in one bin per level, and its item count equals the bin total (5 to 9).
 
 ### Losing
 
@@ -75,11 +75,11 @@ The tray turns amber with two slots left and red with one left, so a loss never 
 
 | Level in room | Items | Categories |
 |---|---|---|
-| 1 | about 40 | 7 to 8 |
-| 2 | about 55 | 10 |
-| 3 | about 75 | 13 |
-| 4 | about 90 | 15 to 16 |
-| 5 | about 110 | 18 to 19 |
+| 1 | about 60 | 7 to 8 |
+| 2 | about 85 | 10 |
+| 3 | about 115 | 13 |
+| 4 | about 130 | 15 to 16 |
+| 5 | about 150 | 18 to 19 |
 
 Difficulty comes from overlap, similar shapes and the order of bins. It never comes from timers or tiny items.
 

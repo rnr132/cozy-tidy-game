@@ -51,4 +51,7 @@ async function run(name, checks) {
   process.exit(failed ? 1 : 0);
 }
 
-module.exports = { open, run };
+/** How many items the level starts with. */
+const ITEMS = require('../public/levels/salon-3.json').items.length;
+
+module.exports = { ITEMS, open, run };

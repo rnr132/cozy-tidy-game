@@ -104,7 +104,7 @@ describe('validateLevel', () => {
     l.bins.push({ ...l.bins[0] });
     expect(validateLevel(l)).not.toEqual([]);
   });
-  test.each(['A4 B5 C5', 'A8 B5 C5'])('rejects totals outside 5-7: %s', (s) => {
+  test.each(['A4 B5 C5', 'A10 B5 C5'])('rejects totals outside 5-9: %s', (s) => {
     expect(validateLevel(lv(s))).not.toEqual([]);
   });
   test('rejects an item with no bin', () => {

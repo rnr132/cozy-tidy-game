@@ -8,7 +8,7 @@ export const OPEN_BINS = 3;
 export const HINTS = 3;
 export const UNDOS = 3;
 const MIN_TOTAL = 5;
-const MAX_TOTAL = 7;
+const MAX_TOTAL = 9;
 
 /** Problems with a level; empty when it can be played. */
 export function validateLevel(level: Level): string[] {
