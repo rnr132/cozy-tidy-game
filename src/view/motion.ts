@@ -28,6 +28,10 @@ export class Motion {
     for (const t of this.live) if (t.targets().includes(target)) this.stop(t);
   }
 
+  moving(target: object): boolean {
+    return [...this.live].some((t) => t.targets().includes(target));
+  }
+
   stopAll(): void {
     this.live.forEach((t) => t.kill());
     this.live.clear();

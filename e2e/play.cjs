@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { ITEMS, open, run } = require('./lib.cjs');
+const { ITEMS, open, run, wide } = require('./lib.cjs');
 
 const trayOnly = async (g, n) => {
   for (let i = 0; i < n; i++) {
@@ -56,6 +56,7 @@ run('play', {
   'an item with something on top of it stays put, whichever part is tapped': withGame({}, async (g) => {
     let tried = 0;
     for (const id of await g.game('covered')) {
+      await g.game('show', id);
       const p = await g.page.evaluate((item) => { try { return window.__tidy.pointOf(item); } catch { return null; } }, id);
       if (!p) continue; // nothing of it shows
       await g.page.touchscreen.tap(p.x, p.y);
@@ -93,6 +94,88 @@ run('play', {
     assert.ok(inView.length);
     await g.tap(inView[0]);
     assert.equal((await g.game('state')).remaining.includes(inView[0]), false);
+  }),
+  'a wide room opens by sliding from one end to the middle': async () => {
+    const g = await open({ before: wide(3000) });
+    try {
+      await g.page.waitForFunction(() => window.__tidy?.ready);
+      const [left] = await g.game('span');
+      assert.ok(left < 700, `starts at ${left}`);
+      await g.ready();
+      const [from, to] = await g.game('span');
+      assert.ok(Math.abs((from + to) / 2 - 1500) < 2, `ends at ${from} to ${to}`);
+      assert.deepEqual(g.errors, []);
+    } finally {
+      await g.close();
+    }
+  },
+  'a finger slides a wide room from end to end, a flick carries on, and a touch stops it': withGame({ before: wide(3000) }, async (g) => {
+    const touch = await g.page.context().newCDPSession(g.page);
+    const send = (type, points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    const drag = async (from, to, pause) => {
+      await send('touchStart', [[from, 500]]);
+      for (let i = 1; i <= 8; i++) await send('touchMove', [[from + ((to - from) * i) / 8, 500]]);
+      if (pause) {
+        await g.page.waitForTimeout(150);
+        await send('touchMove', [[to, 500]]);
+      }
+      await send('touchEnd', []);
+    };
+    // Held still before letting go: the room stays where the finger left it.
+    const [start] = await g.game('span');
+    await drag(300, 100, true);
+    const [moved] = await g.game('span');
+    assert.ok(moved > start + 400, `${start} to ${moved}`);
+    await g.page.waitForTimeout(200);
+    assert.equal((await g.game('span'))[0], moved);
+    // Let go in full swing: it slides on, until touched.
+    // Done inside the page without letting go of the thread: on a busy machine anything else is too slow to be a flick.
+    const slid = await g.page.evaluate(async () => {
+      const t = window.__tidy;
+      const finger = (kind, x) => document.querySelector('canvas').dispatchEvent(new PointerEvent(kind, { pointerId: 9, clientX: x, clientY: 500, bubbles: true }));
+      finger('pointerdown', 100);
+      for (let x = 120; x <= 260; x += 20) {
+        for (const start = performance.now(); performance.now() - start < 8; );
+        finger('pointermove', x);
+      }
+      finger('pointerup', 260);
+      const [from] = t.span();
+      await new Promise((r) => setTimeout(r, 300));
+      return { by: from - t.span()[0], gliding: t.gliding() };
+    });
+    assert.ok(slid.by > 100 && slid.gliding, JSON.stringify(slid));
+    await send('touchStart', [[200, 500]]);
+    assert.equal(await g.game('gliding'), false);
+    const [held] = await g.game('span');
+    await g.page.waitForTimeout(150);
+    assert.equal((await g.game('span'))[0], held);
+    await send('touchMove', [[215, 500]]);
+    await send('touchEnd', []);
+    for (let i = 0; i < 12; i++) await drag(80, 360, true);
+    assert.ok(Math.abs((await g.game('span'))[0]) < 1);
+    for (let i = 0; i < 12; i++) await drag(360, 80, true);
+    assert.ok(Math.abs((await g.game('span'))[1] - 3000) < 1);
+    assert.equal((await g.game('state')).remaining.length, ITEMS, 'sliding takes nothing');
+  }),
+  'hint and undo slide the room to an item that is out of sight': withGame({ before: wide(3000) }, async (g) => {
+    const s = await g.game('state');
+    const wanted = s.open.map((b) => b.type);
+    const far = async (ids) => {
+      for (const id of ids) if (!(await g.game('inSight', id))) return id;
+    };
+    const other = await far((await g.game('reachable')).filter((id) => !wanted.includes(s.types[id])));
+    await g.tap(other);
+    const { items } = require('../public/levels/salon-3.json');
+    // Go to the other end before undoing.
+    const ends = items.map((i) => i.id).sort((a, b) => items[a].x - items[b].x);
+    await g.game('show', items[other].x > 540 ? ends[0] : ends.at(-1));
+    assert.equal(await g.game('inSight', other), false);
+    await g.page.getByRole('button', { name: /^Undo/ }).click();
+    await g.page.waitForTimeout(700);
+    assert.equal(await g.game('inSight', other), true);
+    await g.page.getByRole('button', { name: /^Hint/ }).click();
+    await g.page.waitForTimeout(700);
+    assert.equal(await g.game('inSight', (await g.game('view')).glowing), true);
   }),
   'the zoom button goes in and out again': withGame({}, async (g) => {
     const before = await g.game('pointOf', (await g.game('reachable'))[0]);

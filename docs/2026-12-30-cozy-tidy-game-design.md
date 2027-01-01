@@ -65,6 +65,7 @@ The tray turns amber with two slots left and red with one left, so a loss never 
 - The topmost item under the finger is chosen, ignoring transparent pixels. A near miss of up to 12 points selects the closest item.
 - A second tap on the same spot within 280 ms is ignored, so a double tap never takes two items.
 - Items are drawn to the scale of the room. Pinch, or use the zoom button, to look closer (up to 3 times); drag to move around. A hint outside the view brings it into view.
+- Rooms are about two and a half screens wide. Drag to slide along; a flick carries on and slows down, and a touch stops it. A level opens with a short slide from one end to the middle. Undo also brings its item into view.
 - Taps are never blocked by an animation. Several items can be in flight at once.
 
 ## Content

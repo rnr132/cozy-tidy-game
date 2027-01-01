@@ -1,9 +1,9 @@
 import type { PlacedItem } from '../rules/types';
 
+/** Width of a room whose level does not say otherwise. */
 export const ROOM_W = 1080;
 export const ROOM_H = 1920;
 export const CELL = 6;
-const GRID_W = ROOM_W / CELL;
 const GRID_H = ROOM_H / CELL;
 
 /** An item can be picked up once this much of it is clear; the rest allows for a bare touch at the edge. */
@@ -47,7 +47,7 @@ function rasterise(item: PlacedItem, mask: AlphaMask): Shape {
   const halfH = ((Math.abs(mask.w * sin) + Math.abs(mask.h * cos)) * CELL) / 2;
   const x0 = Math.max(0, Math.floor((item.x - halfW) / CELL));
   const y0 = Math.max(0, Math.floor((item.y - halfH) / CELL));
-  const w = Math.max(0, Math.min(GRID_W, Math.ceil((item.x + halfW) / CELL)) - x0);
+  const w = Math.max(0, Math.ceil((item.x + halfW) / CELL) - x0);
   const h = Math.max(0, Math.min(GRID_H, Math.ceil((item.y + halfH) / CELL)) - y0);
   const solid = new Uint8Array(w * h);
   for (let cy = 0; cy < h; cy++) {

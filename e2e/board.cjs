@@ -102,9 +102,10 @@ run('board', {
         await g.page.waitForTimeout(400);
         return (await g.page.screenshot(room)).toString('base64');
       };
-      const full = await still();
       const { open: bins, types } = await g.game('state');
       const other = (await g.game('reachable')).find((id) => !bins.some((b) => b?.type === types[id]));
+      await g.game('show', other);
+      const full = await still();
       await g.tap(other);
       assert.notEqual(await still(), full);
       await g.page.getByRole('button', { name: /^Undo/ }).click();

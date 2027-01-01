@@ -1,6 +1,6 @@
 import type { Layout, Rect } from './layout';
 
-/** How the player looks at the room. A point p of the plain layout is drawn at `zoom * p + (x, y)`. */
+/** How the player looks at the room. Without any change, its middle is in sight. A point p of the plain layout is drawn at `zoom * p + (x, y)`. */
 export interface View {
   zoom: number;
   x: number;
@@ -18,12 +18,18 @@ export function viewArea(l: Layout): Rect {
   return { x: 0, y, w: l.width, h: l.buttons.y - 7 - y };
 }
 
-/** Keeps the zoom in range and the window filled. */
+/** Keeps the zoom in range and the window filled, and lets a room that is wider than the screen slide from end to end. */
 export function clampView(l: Layout, v: View): View {
   const a = viewArea(l);
   const zoom = limit(v.zoom, 1, MAX_ZOOM);
+  const left = Math.min(a.x, l.roomX);
+  const right = Math.max(a.x + a.w, l.roomX + l.roomW * l.scale);
   const room = 1 - zoom;
-  return { zoom, x: limit(v.x, (a.x + a.w) * room, a.x * room), y: limit(v.y, (a.y + a.h) * room, a.y * room) };
+  return {
+    zoom,
+    x: limit(v.x, a.x + a.w - right * zoom, a.x - left * zoom),
+    y: limit(v.y, (a.y + a.h) * room, a.y * room),
+  };
 }
 
 /** Zooms while the spot at (px, py) stays where it is. */

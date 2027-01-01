@@ -4,7 +4,7 @@ import '@fontsource/baloo-2/latin-700.css';
 import './style.css';
 import { Application, Container } from 'pixi.js';
 import { Sounds } from './audio/sounds';
-import { CELL, Coverage } from './level/coverage';
+import { CELL, Coverage, ROOM_W } from './level/coverage';
 import { chooseHint } from './level/hint';
 import { newGame, spendHint, tapItem, undo } from './rules/game';
 import type { GameState, Step } from './rules/types';
@@ -48,7 +48,7 @@ interface Attempt {
   hud: Hud;
   director: Director;
 }
-let data: LoadedLevel;
+let data: LoadedLevel | undefined;
 let coverage: Coverage;
 /** Where everything is when zoomed out, and the same with the room as the player sees it now. */
 let layout: Layout;
@@ -56,12 +56,13 @@ let seen: Layout;
 let view: View = START;
 let lastPick = { x: 0, y: 0, time: -Infinity };
 let attempt: Attempt | null = null;
+const level = () => data!.level;
 
 function arrange(): void {
   const safe = getComputedStyle($('safe'));
   const w = window.innerWidth;
   const h = window.innerHeight;
-  layout = computeLayout(w, h, { top: parseFloat(safe.paddingTop) || 0, bottom: parseFloat(safe.paddingBottom) || 0 });
+  layout = computeLayout(w, h, { top: parseFloat(safe.paddingTop) || 0, bottom: parseFloat(safe.paddingBottom) || 0 }, data?.level.width ?? ROOM_W);
   app.renderer.resize(w, h);
   const put = (el: HTMLElement, r: { x: number; y: number; w: number }) =>
     Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px` });
@@ -87,19 +88,47 @@ function look(to: View): void {
 
 const glide = { t: 0 };
 /** Moves to another view smoothly. Fingers on the room take over at once. */
-function glideTo(to: View): void {
+function glideTo(target: View, duration = 0.28, ease = 'power2.out'): void {
   if (!attempt) return;
   const from = view;
+  const to = clampView(layout, target);
   attempt.motion.stopFor(glide);
   if (attempt.motion.reduced) return look(to);
   glide.t = 0;
   const mix = (a: number, b: number) => a + (b - a) * glide.t;
   attempt.motion.to(glide, {
     t: 1,
-    duration: 0.28,
-    ease: 'power2.out',
+    duration,
+    ease,
     onUpdate: () => look({ zoom: mix(from.zoom, to.zoom), x: mix(from.x, to.x), y: mix(from.y, to.y) }),
   });
+}
+
+const middle = () => {
+  const a = viewArea(layout);
+  return { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+};
+/** The same spot, closer by or further away. */
+const zoomed = (zoom: number) => zoomAt(layout, view, middle().x, middle().y, zoom);
+
+const inSight = (id: number, margin: number) => {
+  const item = level().items[id];
+  const a = viewArea(layout);
+  const x = seen.roomX + item.x * seen.scale;
+  const y = seen.roomY + item.y * seen.scale;
+  return x > a.x + margin && x < a.x + a.w - margin && y > a.y + margin && y < a.y + a.h - margin;
+};
+/** Slides an item into view if it is out of sight. */
+function reveal(id: number): void {
+  const { x, y } = level().items[id];
+  if (!inSight(id, 30)) glideTo(centreOn(layout, view.zoom, x, y), 0.5, 'power2.inOut');
+}
+
+/** Slides once from one end to the middle, to show that the room goes on beyond the screen. */
+function showRoom(): void {
+  if (settings.still || level().width === undefined) return;
+  look({ ...START, x: Infinity });
+  glideTo(START, 1.5, 'power2.inOut');
 }
 
 function refreshHelp(): void {
@@ -122,10 +151,10 @@ function begin(): void {
   }
   document.body.classList.remove('loading');
   view = START;
-  const state = newGame(data.level);
+  const state = newGame(level());
   const motion = new Motion();
   motion.reduced = settings.still;
-  const board = new Board(data, motion);
+  const board = new Board(data!, motion);
   const hud = new Hud(motion);
   const director = new Director(board, hud, motion, state.open, (cue) => sounds.play(cue));
   const scene = new Container();
@@ -145,7 +174,7 @@ function advance(step: Step): void {
   a.director.play(step.events);
   refreshHelp();
   if (a.state.status === 'playing') return;
-  glideTo(START);
+  glideTo(zoomed(1));
   void a.director.idle().then(async () => {
     // A beat to take in the full tray, or the tidy room.
     await new Promise((r) => setTimeout(r, a.state.status === 'lost' ? 650 : 350));
@@ -181,15 +210,26 @@ new Gestures(stage, {
     const a = viewArea(layout);
     return Boolean(attempt) && !panels.isOpen && y > a.y && y < a.y + a.h;
   },
+  hold: () => attempt?.motion.stopFor(glide),
   tap: press,
   move: (fromX, fromY, toX, toY, factor) => {
-    attempt?.motion.stopFor(glide);
     const moved = { ...view, x: view.x + toX - fromX, y: view.y + toY - fromY };
     look(zoomAt(layout, moved, toX, toY, view.zoom * factor));
   },
+  flick: (vx, vy) => {
+    const speed = Math.hypot(vx, vy);
+    if (speed < 0.15 || settings.still) return;
+    // The ease starts at four times its average speed, so the room leaves the finger as fast as the finger moved.
+    const to = clampView(layout, { ...view, x: view.x + vx * 275, y: view.y + vy * 275 });
+    glideTo(to, Math.min(1.1, (4 * Math.hypot(to.x - view.x, to.y - view.y)) / speed / 1000), 'power3.out');
+  },
 });
 undoButton.addEventListener('click', () => {
-  if (attempt) advance(undo(attempt.state));
+  if (!attempt) return;
+  const { remaining } = attempt.state;
+  advance(undo(attempt.state));
+  const back = [...attempt.state.remaining].find((id) => !remaining.has(id));
+  if (back !== undefined) reveal(back);
 });
 hintButton.addEventListener('click', () => {
   if (!attempt) return;
@@ -199,14 +239,9 @@ hintButton.addEventListener('click', () => {
   if (attempt.board.glowing !== hint.item) attempt.state = spendHint(attempt.state);
   attempt.board.glow(hint.item);
   refreshHelp();
-  const item = data.level.items[hint.item];
-  const at = { x: seen.roomX + item.x * seen.scale, y: seen.roomY + item.y * seen.scale };
-  const a = viewArea(layout);
-  const margin = 30;
-  if (at.x < a.x + margin || at.x > a.x + a.w - margin || at.y < a.y + margin || at.y > a.y + a.h - margin)
-    glideTo(centreOn(layout, view.zoom, item.x, item.y));
+  reveal(hint.item);
 });
-zoomButton.addEventListener('click', () => glideTo(view.zoom > 1 ? START : centreOn(layout, BUTTON_ZOOM, 540, 1300)));
+zoomButton.addEventListener('click', () => glideTo(zoomed(view.zoom > 1 ? 1 : BUTTON_ZOOM)));
 $('settings').addEventListener('click', () =>
   panels.settings(settings, {
     sound: (on) => sounds.setOn((settings.sound = on)),
@@ -234,9 +269,10 @@ async function start(): Promise<void> {
     return;
   }
   await font;
-  coverage = new Coverage(data.level.items, data.masks);
+  coverage = new Coverage(level().items, data.masks);
   $('level-name').textContent = 'Salon 3';
   begin();
+  showRoom();
   if (query.has('debug')) exposeForChecks();
 }
 
@@ -250,11 +286,11 @@ function exposeForChecks(): void {
         const { remaining, level, open, tray, status, hintsLeft, undosLeft } = now().state;
         return { remaining: [...remaining], types: level.items.map((i) => i.type), open, tray, status, hintsLeft, undosLeft };
       },
-      solution: () => data.level.solution,
+      solution: () => level().solution,
       reachable: () => coverage.reachable(now().state.remaining),
       /** The visible point of an item that lies deepest inside it. */
       pointOf: (id: number) => {
-        const item = data.level.items[id];
+        const item = level().items[id];
         const is = (x: number, y: number) => coverage.pick(x, y, 0, now().state.remaining) === id;
         for (const margin of [4, 3, 2, 1, 0])
           for (let dy = -150; dy <= 150; dy += CELL)
@@ -268,6 +304,16 @@ function exposeForChecks(): void {
         throw new Error(`item ${id} cannot be seen`);
       },
       press,
+      /** Brings an item into view at once. */
+      show: (id: number) => {
+        now().motion.stopFor(glide);
+        const { x, y } = level().items[id];
+        if (!inSight(id, 45)) look(centreOn(layout, view.zoom, x, y));
+      },
+      inSight: (id: number) => inSight(id, 0),
+      /** The part of the room in sight, from left to right, in room units. */
+      span: () => [toRoom(seen, 0, 0).x, toRoom(seen, layout.width, 0).x],
+      gliding: () => now().motion.moving(glide),
       zoomLevel: () => view.zoom,
       covered: () => [...now().state.remaining].filter((id) => !coverage.isReachable(id, now().state.remaining)),
       idle: () => now().director.idle(),
@@ -280,7 +326,7 @@ function exposeForChecks(): void {
         bins: now().hud.bins.map((b) => b.spec && { label: b.spec.label, got: b.got, total: b.spec.total }),
         trayTone: now().hud.tone,
         glowing: now().board.glowing,
-        roomItems: data.level.items.filter((i) => now().board.isHome(i.id)).length,
+        roomItems: level().items.filter((i) => now().board.isHome(i.id)).length,
       }),
     },
   });

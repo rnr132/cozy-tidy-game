@@ -9,10 +9,8 @@ const phones = [
 ] as const;
 
 describe.each(phones)('%s', (_name, w, h, top, bottom) => {
-  const l = computeLayout(w, h, { top, bottom });
+  const l = computeLayout(w, h, { top, bottom }, 3000);
   const play = {
-    left: l.roomX + PLAY_AREA.x * l.scale,
-    right: l.roomX + (PLAY_AREA.x + PLAY_AREA.w) * l.scale,
     top: l.roomY + PLAY_AREA.y * l.scale,
     bottom: l.roomY + (PLAY_AREA.y + PLAY_AREA.h) * l.scale,
   };
@@ -20,12 +18,14 @@ describe.each(phones)('%s', (_name, w, h, top, bottom) => {
   test('no item can sit under the bins, tray or buttons', () => {
     expect(play.top).toBeGreaterThanOrEqual(l.hud.y + l.hud.h);
     expect(play.bottom).toBeLessThanOrEqual(l.buttons.y);
-    expect(play.left).toBeGreaterThanOrEqual(0);
-    expect(play.right).toBeLessThanOrEqual(w);
   });
   test('the room is centred and reaches behind the button bar', () => {
-    expect(l.roomX + 540 * l.scale).toBeCloseTo(w / 2, 5);
+    expect(l.roomX + 1500 * l.scale).toBeCloseTo(w / 2, 5);
     expect(l.roomY + 1920 * l.scale).toBeGreaterThanOrEqual(l.buttons.y);
+  });
+  test('the room is wider than the screen, and the part in sight is not cramped', () => {
+    expect(3000 * l.scale).toBeGreaterThan(w * 1.9);
+    expect(w / l.scale).toBeGreaterThanOrEqual(900 - 1e-6);
   });
   test('controls stay clear of the notch and home bar', () => {
     expect(l.hud.y).toBeGreaterThanOrEqual(top);

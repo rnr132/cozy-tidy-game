@@ -23,6 +23,8 @@ export interface BinSpec {
 export interface Level {
   id: string;
   room: string;
+  /** Width of the room in room units, when it is not the usual 1080. */
+  width?: number;
   items: PlacedItem[];
   bins: BinSpec[];
 }

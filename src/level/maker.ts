@@ -1,9 +1,9 @@
 import { mulberry32 } from '../rng';
 import type { BinSpec, Level, Look, PlacedItem } from '../rules/types';
-import { CELL, Coverage, type AlphaMask, type MaskSet } from './coverage';
+import { CELL, Coverage, ROOM_W, type AlphaMask, type MaskSet } from './coverage';
 import { casualLossRate, solve } from './solver';
 
-/** Items stay inside this part of the room, clear of the bins and buttons. */
+/** Items stay inside this part of the room, clear of the bins and buttons. Wider rooms have a wider one. */
 export const PLAY_AREA = { x: 30, y: 400, w: 1020, h: 1400 };
 const MAX_TURN = 25;
 
@@ -17,6 +17,7 @@ export interface Zone {
 export interface LevelSpec {
   id: string;
   room: string;
+  width?: number;
   bins: BinSpec[];
   zones: Zone[];
   /** Accepted share of casual attempts lost. */
@@ -58,11 +59,12 @@ function pointIn(polygon: Point[], random: Random): Point {
 }
 
 /** Moves a centre just enough for the whole turned item to fit the play area. */
-function clampToPlayArea([x, y]: Point, rotation: number, mask: AlphaMask): Point {
+function clampToPlayArea([x, y]: Point, rotation: number, mask: AlphaMask, roomW: number): Point {
   const a = (rotation * Math.PI) / 180;
   const halfW = ((Math.abs(mask.w * Math.cos(a)) + Math.abs(mask.h * Math.sin(a))) * CELL) / 2;
   const halfH = ((Math.abs(mask.w * Math.sin(a)) + Math.abs(mask.h * Math.cos(a))) * CELL) / 2;
-  const { x: left, y: top, w, h } = PLAY_AREA;
+  const { x: left, y: top, h } = PLAY_AREA;
+  const w = PLAY_AREA.w + roomW - ROOM_W;
   return [
     Math.round(Math.min(left + w - halfW - 1, Math.max(left + halfW + 1, x))),
     Math.round(Math.min(top + h - halfH - 1, Math.max(top + halfH + 1, y))),
@@ -115,7 +117,7 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
           break;
         }
       }
-      const [x, y] = clampToPlayArea(centre, rotation, masks.get(`${bin.type}-${look}`)!);
+      const [x, y] = clampToPlayArea(centre, rotation, masks.get(`${bin.type}-${look}`)!, spec.width ?? ROOM_W);
       const height = (1 - order / bins.length) * help + random() * (1 - help);
       return { height, type: bin.type, look, x, y, rotation, flip: random() < 0.5 };
     });
@@ -123,7 +125,7 @@ export function proposeLevel(spec: LevelSpec, masks: MaskSet, seed: number): Lev
   const items: PlacedItem[] = loose
     .sort((a, b) => a.height - b.height)
     .map(({ type, look, x, y, rotation, flip }, id) => ({ id, type, look, x, y, rotation, flip }));
-  return { id: spec.id, room: spec.room, items, bins };
+  return { id: spec.id, room: spec.room, ...(spec.width && { width: spec.width }), items, bins };
 }
 
 /** How far the emptiest spot in the zones is from the nearest item. */

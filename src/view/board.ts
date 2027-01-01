@@ -1,5 +1,5 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
-import { ROOM_H, ROOM_W } from '../level/coverage';
+import { ROOM_H } from '../level/coverage';
 import { theme } from '../theme';
 import type { LoadedLevel } from './assets';
 import type { Layout } from './layout';
@@ -22,7 +22,7 @@ export class Board {
 
   constructor(private readonly data: LoadedLevel, private readonly motion: Motion) {
     const { level, room, textures, sizes } = data;
-    this.backdrop = new Sprite({ texture: room, width: ROOM_W, height: ROOM_H });
+    this.backdrop = new Sprite({ texture: room, height: ROOM_H });
     // On wide screens the room's outermost columns are stretched to fill the sides.
     const edge = (x: number) =>
       new Sprite(new Texture({ source: room.source, frame: new Rectangle(x, 0, 2, room.height) }));
@@ -63,10 +63,10 @@ export class Board {
     this.layout = l;
     this.room.position.set(l.roomX, l.roomY);
     this.room.scale.set(l.scale);
-    this.backdrop.width = ROOM_W * l.widen;
-    this.backdrop.x = (ROOM_W * (1 - l.widen)) / 2;
+    this.backdrop.width = l.roomW * l.widen;
+    this.backdrop.x = (l.roomW * (1 - l.widen)) / 2;
     const left = l.roomX + this.backdrop.x * l.scale;
-    const right = left + ROOM_W * l.widen * l.scale;
+    const right = left + l.roomW * l.widen * l.scale;
     this.sides.forEach((s, i) => {
       s.position.set(i ? right - 1 : 0, l.roomY);
       s.width = Math.max(0, i ? l.width - right + 1 : left + 1);

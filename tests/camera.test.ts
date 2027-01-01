@@ -1,7 +1,8 @@
 import { applyView, centreOn, clampView, MAX_ZOOM, START, viewArea, zoomAt } from '../src/view/camera';
 import { computeLayout, toRoom } from '../src/view/layout';
 
-const l = computeLayout(390, 844, { top: 47, bottom: 34 });
+// Narrower than the screen, so without zooming there is nowhere to slide.
+const l = computeLayout(390, 844, { top: 47, bottom: 34 }, 1000);
 const area = viewArea(l);
 const middle = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
 
@@ -22,6 +23,9 @@ test('zoom stays within its limits, and zooming right out goes back to the start
   expect(back.x).toBeCloseTo(0, 6);
   expect(back.y).toBeCloseTo(0, 6);
 });
+test('a room that fits the screen does not slide', () => {
+  expect(clampView(l, { zoom: 1, x: 50, y: 50 })).toEqual(START);
+});
 test('dragging never shows anything beyond the zoomed out picture', () => {
   for (const [dx, dy] of [[9999, 9999], [-9999, -9999]]) {
     const v = clampView(l, { zoom: 2, x: dx, y: dy });
@@ -32,9 +36,30 @@ test('dragging never shows anything beyond the zoomed out picture', () => {
     expect((area.y + area.h) * 2 + v.y).toBeGreaterThanOrEqual(area.y + area.h - 1e-6);
   }
 });
+describe('a room wider than the screen', () => {
+  const wide = computeLayout(390, 844, { top: 47, bottom: 34 }, 3000);
+  const ends = (v: { zoom: number; x: number; y: number }) => {
+    const s = applyView(wide, v);
+    return { left: s.roomX, right: s.roomX + 3000 * s.scale };
+  };
+  test('starts in the middle and slides to both ends without zooming', () => {
+    expect(toRoom(applyView(wide, START), 195, 500).x).toBeCloseTo(1500, 6);
+    expect(ends(clampView(wide, { zoom: 1, x: 9999, y: 0 })).left).toBeCloseTo(0, 6);
+    expect(ends(clampView(wide, { zoom: 1, x: -9999, y: 0 })).right).toBeCloseTo(390, 6);
+  });
+  test('still reaches both ends, and no further, when zoomed in', () => {
+    expect(ends(clampView(wide, { zoom: 2, x: 99999, y: 0 })).left).toBeCloseTo(0, 6);
+    expect(ends(clampView(wide, { zoom: 2, x: -99999, y: 0 })).right).toBeCloseTo(390, 6);
+  });
+  test('an item at the far end can be brought into view', () => {
+    const s = applyView(wide, centreOn(wide, 1, 2950, 1200));
+    expect(s.roomX + 2950 * s.scale).toBeGreaterThan(195);
+    expect(s.roomX + 2950 * s.scale).toBeLessThan(390);
+  });
+});
 test('an item can be brought into view', () => {
-  const seen = applyView(l, centreOn(l, 2, 540, 1200));
-  expect(seen.roomX + 540 * seen.scale).toBeCloseTo(middle.x, 6);
+  const seen = applyView(l, centreOn(l, 2, 500, 1200));
+  expect(seen.roomX + 500 * seen.scale).toBeCloseTo(middle.x, 6);
   expect(seen.roomY + 1200 * seen.scale).toBeGreaterThan(area.y);
   expect(seen.roomY + 1200 * seen.scale).toBeLessThan(area.y + area.h);
 });

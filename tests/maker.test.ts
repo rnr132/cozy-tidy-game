@@ -58,6 +58,17 @@ test('clutter reaches every part of the room, not just a heap or two', () => {
   }
 });
 
+test('a wide room is filled from end to end', () => {
+  const wide = { ...spec, width: 3000, zones: [{ name: 'floor', weight: 1, polygon: [[40, 900], [2960, 900], [2960, 1740], [40, 1740]] as [number, number][] }] };
+  const level = proposeLevel(wide, masks, 3);
+  expect(level.width).toBe(3000);
+  for (let from = 0; from < 3000; from += 500)
+    expect(level.items.filter((i) => i.x >= from && i.x < from + 500).length).toBeGreaterThan(5);
+  // Items far to the right cover each other as they do anywhere else.
+  const pair = [{ ...level.items[0], id: 0, x: 2800, y: 1200 }, { ...level.items[0], id: 1, x: 2800, y: 1200 }];
+  expect(new Coverage(pair, masks).reachable(new Set([0, 1]))).toEqual([1]);
+});
+
 test('a bare patch is measured from the emptiest spot to the nearest item', () => {
   const level = proposeLevel(spec, masks, 1);
   const floor = { name: 'floor', weight: 1, polygon: [[0, 0], [600, 0], [600, 600], [0, 600]] as [number, number][] };

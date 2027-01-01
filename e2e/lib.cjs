@@ -19,10 +19,11 @@ async function open({ width = 390, height = 844, before, query = '?debug', reduc
   if (before) await before(page, context);
   await page.goto(url + query, { waitUntil: 'commit' });
   const close = () => context.close();
-  const ready = () => page.waitForFunction(() => window.__tidy?.ready, null, { timeout: 12_000 });
+  const ready = () => page.waitForFunction(() => window.__tidy?.ready && !window.__tidy.gliding(), null, { timeout: 12_000 });
   const game = (fn, ...args) => page.evaluate(([f, a]) => window.__tidy[f](...a), [fn, args]);
   let last = null;
   const tap = async (id) => {
+    await game('show', id);
     const p = await game('pointOf', id);
     // A second tap on one spot only counts after a moment, as for a person.
     if (last && Math.hypot(p.x - last.x, p.y - last.y) <= 12) await page.waitForTimeout(Math.max(0, last.t + 320 - Date.now()));
@@ -54,4 +55,12 @@ async function run(name, checks) {
 /** How many items the level starts with. */
 const ITEMS = require('../public/levels/salon-3.json').items.length;
 
-module.exports = { ITEMS, open, run };
+/** Serves the level in a room of this width, with the clutter spread out to match. */
+const wide = (width) => (page) =>
+  page.route('**/salon-3.json', async (route) => {
+    const level = await (await route.fetch()).json();
+    const by = width / (level.width ?? 1080);
+    await route.fulfill({ json: { ...level, width, items: level.items.map((i) => ({ ...i, x: i.x * by })) } });
+  });
+
+module.exports = { ITEMS, wide, open, run };
